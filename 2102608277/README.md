@@ -1,14 +1,64 @@
-# CloudPilot | INR project planner
+# CloudPilot — Cloud Infrastructure Resource Planning and Cost Estimation Assistant
+
+CloudPilot is an AI-assisted web application that helps users translate a project idea into an initial cloud infrastructure plan. It collects workload requirements in plain language or through a guided form, estimates the resources the application may need, compares illustrative costs across AWS, Microsoft Azure, and Google Cloud, and recommends an option based on the user's workload and monthly budget.
+
+The application is intended for early planning, learning, and provider comparison. It does not use live provider prices and should not be treated as a production sizing guarantee or a final purchasing quote.
+
+## Project objective
+
+Cloud infrastructure planning can be difficult for beginners because it requires decisions about compute, databases, storage, networking, scaling, reliability, and cost. CloudPilot brings these decisions into one guided workspace. A user describes the proposed application, supplies expected usage and budget information, and receives a transparent estimate with architecture guidance and alternatives.
+
+## Key features
+
+- **AI-assisted requirement gathering:** Gemini interprets natural-language project descriptions, extracts planning inputs, asks for missing information, and explains cloud concepts in beginner-friendly language.
+- **Guided planning fallback:** The application can collect and validate requirements through a structured form even when Gemini is not configured.
+- **Multiple workload profiles:** Supports web applications, online stores, static websites, media streaming, data analytics, and real-time chat applications.
+- **Resource estimation:** Calculates suggested server count, vCPU, RAM, database capacity, object storage, backup space, outbound data, load balancing, firewall, CDN, cache, and queue requirements.
+- **Multi-cloud comparison:** Produces Economy, Balanced, and High Performance estimates for AWS, Microsoft Azure, and Google Cloud, giving nine combinations for each project.
+- **Budget-aware recommendations:** Selects an option based on workload type, peak demand, and monthly budget, and shows the shortfall when no option fits the budget.
+- **What-if analysis:** Lets users change demand assumptions or manually compare CPU, RAM, and server-count scenarios before applying them to the active plan.
+- **Cost reports:** Displays monthly and annual INR estimates, growth forecasts, cost breakdowns, and downloadable CSV data. Reports can also be saved as PDF through the browser.
+- **Secure project workspace:** Supabase email authentication and Row Level Security allow users to save, reopen, update, and delete only their own projects.
+
+## Planning inputs and outputs
+
+CloudPilot uses the following inputs:
+
+- Workload or application type
+- Daily active users
+- Stored data in GB
+- Monthly outbound data in GB
+- Monthly budget in INR
+- Expected annual growth
+- Peak-load multiplier
+- Optional CDN, shared cache, and background queue requirements
+
+For each plan, CloudPilot returns a proposed architecture, estimated resource quantities, provider and service mapping, itemized monthly costs, annual cost, budget status, assumptions, and scaling considerations.
+
+## Technology stack
+
+- **Frontend:** HTML, CSS, and vanilla JavaScript
+- **Backend:** Node.js serverless API handlers
+- **AI assistant:** Google Gemini `generateContent` API with structured JSON responses
+- **Authentication and storage:** Supabase Auth and PostgreSQL with Row Level Security
+- **Deployment target:** Vercel
+- **Testing:** Node.js built-in test runner with mocked AI responses
 
 ## Start on Windows
 Extract the ZIP into a fresh folder. Open the folder containing package.json in VS Code. Node.js 24 is sufficient. There are no npm packages to install. Open a PowerShell terminal.
 
-If you already have a .env.local, copy it into this folder. Otherwise run these two commands once.
+Create a `.env.local` file in the project folder:
 
-    Copy-Item .env.example .env.local
     notepad .env.local
 
-Paste your Google AI Studio key after GEMINI_API_KEY= and save. Obtain a key at https://aistudio.google.com/apikey. Never put the key in public, a chat, a screenshot or Git. Leave GEMINI_MODEL unchanged unless you need another Gemini model supporting generateContent and JSON schemas. Complete the Supabase setup below before starting the app.
+Add the following configuration and replace the placeholder values:
+
+    GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+    GEMINI_MODEL=gemini-3.1-flash-lite
+    SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+    SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+Obtain a Gemini key from https://aistudio.google.com/apikey. Never put keys in a public repository, chat, screenshot, or committed file. Leave `GEMINI_MODEL` unchanged unless you need another Gemini model that supports `generateContent` and JSON schemas. Complete the Supabase setup below before starting the app.
 
     npm.cmd start
 
