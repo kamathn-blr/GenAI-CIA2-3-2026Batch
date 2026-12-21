@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1e3a">
+  <title>CloudPilot | Sign in</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section id="login-view" class="auth-page" aria-labelledby="login-title">
+    <div class="auth-story">
+      <a class="auth-brand" href="/" aria-label="CloudPilot home">
+        <svg width="38" viewBox="0 0 40 36" aria-hidden="true">
+          <path fill="none" stroke="#64ebd0" stroke-width="3.6" d="M13 29h-3A8 8 0 0 1 8 13a12 12 0 0 1 24 1 8 8 0 0 1-2 15h-4"/>
+          <path fill="white" d="M10 21 29 11 19 32 18 23Z"/>
+        </svg>
+        CloudPilot
+      </a>
+
+      <div class="auth-copy">
+        <span class="auth-eyebrow">CLOUD PLANNING, SIMPLIFIED</span>
+        <h1>Turn your idea into a cloud plan.</h1>
+        <p>Estimate infrastructure, compare providers, and understand every recommendation—all in one clear workspace.</p>
+
+        <div class="auth-preview" aria-hidden="true">
+          <div class="preview-top">
+            <span class="preview-dots"><i></i><i></i><i></i></span>
+            <span>Architecture overview</span>
+            <b>Live</b>
+          </div>
+          <div class="preview-flow">
+            <div class="preview-node"><span>01</span><strong>Your users</strong><small>HTTPS traffic</small></div>
+            <i class="preview-line"></i>
+            <div class="preview-node active"><span>02</span><strong>CloudPilot</strong><small>Smart routing</small></div>
+            <i class="preview-line"></i>
+            <div class="preview-node"><span>03</span><strong>Your cloud</strong><small>Ready to scale</small></div>
+          </div>
+          <div class="preview-metric"><span><i></i> Monthly estimate</span><strong>INR optimized</strong></div>
+        </div>
+      </div>
+
+      <p class="auth-trust"><span>✓</span> Built for clear, provider-neutral decisions</p>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-mobile-brand" aria-hidden="true">
+        <svg width="33" viewBox="0 0 40 36">
+          <path fill="none" stroke="#1f63e9" stroke-width="3.6" d="M13 29h-3A8 8 0 0 1 8 13a12 12 0 0 1 24 1 8 8 0 0 1-2 15h-4"/>
+          <path fill="#102746" d="M10 21 29 11 19 32 18 23Z"/>
+        </svg>
+        CloudPilot
+      </div>
+      <div class="auth-card">
+        <span class="auth-kicker" id="auth-kicker">SECURE WORKSPACE</span>
+        <h2 id="login-title">Sign in to your workspace</h2>
+        <p id="auth-description">Continue planning your infrastructure across devices.</p>
+
+        <form id="login-form">
+          <div id="email-field">
+            <label for="login-email">Work email</label>
+            <div class="auth-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 12 13l9-6.5M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+            </div>
+          </div>
+
+          <div id="password-field">
+            <div class="auth-label-row">
+              <label for="login-password" id="password-label">Password</label>
+              <span>8+ characters</span>
+            </div>
+            <div class="auth-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2M5 10h14v11H5Z"/></svg>
+              <input id="login-password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="Enter your password" required>
+              <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-message" class="auth-message" role="status" aria-live="polite"></p>
+          <button id="login-submit" class="auth-submit" type="submit" disabled><span>Connecting securely…</span><b aria-hidden="true">→</b></button>
+          <div class="auth-links" id="auth-links">
+            <button id="forgot-password" type="button">Forgot password?</button>
+            <span>•</span>
+            <button id="auth-switch" type="button">Create an account</button>
+          </div>
+          <button id="resend-verification" class="auth-secondary" type="button" hidden>Resend verification email</button>
+        </form>
+
+        <div class="demo-note"><span>✓</span><p><strong>Verified accounts</strong>Your projects sync securely through Supabase and remain private to your account.</p></div>
+      </div>
+      <p class="auth-legal">By continuing, you agree to use CloudPilot responsibly.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" hidden>
+    <aside>
+      <div id="brand">
+        <svg width="36" viewBox="0 0 40 36" aria-hidden="true"><path fill="none" stroke="#64ebd0" stroke-width="3.6" d="M13 29h-3A8 8 0 0 1 8 13a12 12 0 0 1 24 1 8 8 0 0 1-2 15h-4"/><path fill="white" d="M10 21 29 11 19 32 18 23Z"/></svg>
+        CloudPilot
+      </div>
+      <nav></nav>
+      <div id="foot"><button onclick="glossary()">ⓘ &nbsp; Cloud glossary</button><div id="status">Checking Gemini…</div></div>
+    </aside>
+    <main>
+      <header>
+        <span id="trail"></span>
+        <div class="header-actions">
+          <button onclick="glossary()" class="soft">Glossary</button>
+          <button class="soft" id="new">＋ New project</button>
+          <button class="soft projects-button" type="button" onclick="savedProjects()">▣ Saved projects</button>
+          <button class="account-button" id="logout" type="button" title="Sign out">
+            <span class="account-avatar" id="account-avatar">CP</span>
+            <span class="account-copy"><b id="user-email">Workspace</b><small>Sign out</small></span>
+          </button>
+        </div>
+      </header>
+      <article tabindex="-1"></article>
+    </main>
+    <dialog><button id="close" aria-label="Close">✕</button><div id="content"></div></dialog>
+    <section id="print"></section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="/model.js"></script>
+  <script src="/app.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>
