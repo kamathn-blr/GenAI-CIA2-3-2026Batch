@@ -12,8 +12,21 @@ module.exports=async(req,res)=>{
  if(!key)return send(503,{error:'Add GEMINI_API_KEY to .env.local and restart. You can use the guided form now.'})
  try{
  const model=process.env.GEMINI_MODEL?.trim().replace(/^models\//,'')||'gemini-3.1-flash-lite'
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal:AbortSignal.timeout(90000),headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{text:JSON.stringify(b)}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema}})})
- if(!response.ok)return send(502,{error:response.status===429?'Gemini quota reached. Try later or use the form.':'Gemini returned '+response.status+'. Check your key and model settings.'})
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent'
+ const body=JSON.stringify({systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{text:JSON.stringify(b)}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema}})
+ let response
+ for(let attempt=0;attempt<4;attempt++){
+  response=await fetch(url,{method:'POST',signal:AbortSignal.timeout(90000),headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body})
+  if(![500,502,503,504].includes(response.status)||attempt===3)break
+  if(typeof response.arrayBuffer==='function')await response.arrayBuffer().catch(()=>{})
+  await new Promise(resolve=>setTimeout(resolve,1000*2**attempt+Math.floor(Math.random()*300)))
+ }
+ if(!response.ok){
+  let error='Gemini returned '+response.status+'. Check your key and model settings.'
+  if(response.status===429)error='Gemini quota reached. Try later or use the form.'
+  else if([500,502,503,504].includes(response.status))error='Gemini is temporarily busy after several attempts. Wait a moment and retry or continue in local mode.'
+  return send(502,{error})
+ }
  const data=await response.json()
  const candidate=data?.candidates?.[0]
  if(data?.promptFeedback?.blockReason||['SAFETY','BLOCKLIST','PROHIBITED_CONTENT'].includes(candidate?.finishReason))

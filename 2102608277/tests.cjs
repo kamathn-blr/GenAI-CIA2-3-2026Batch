@@ -36,6 +36,12 @@ test('server API missing key and simulated structured response',async()=>{
  return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({answer:'How many shoppers each day?',changes:{type:'Online store',budget:200000,peak:-1}})}]}}]})}
  }
  await chat(req,res);assert.equal(code,200);assert.equal(data.changes.budget,200000);assert.ok(!data.changes.peak)
+ let attempts=0
+ const realSetTimeout=global.setTimeout
+ global.setTimeout=fn=>{queueMicrotask(fn);return 0}
+ global.fetch=async()=>++attempts<3?{ok:false,status:503}:{ok:true,status:200,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({answer:'Recovered after a temporary outage.'})}]}}]})}
+ try{await chat(req,res)}finally{global.setTimeout=realSetTimeout}
+ assert.equal(code,200);assert.equal(attempts,3);assert.equal(data.answer,'Recovered after a temporary outage.')
 })
 test('public configuration exposes only Supabase browser settings',()=>{
  const config=require('./api/config'),previous={url:process.env.SUPABASE_URL,key:process.env.SUPABASE_PUBLISHABLE_KEY,secret:process.env.SUPABASE_SECRET_KEY}
