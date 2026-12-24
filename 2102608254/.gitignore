@@ -1,0 +1,23 @@
+# Local secrets: configure these in Render instead of committing them.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python environments and generated files
+venv/
+.venv/
+**/venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.pytest_cache/
+uploads/
+*.log
