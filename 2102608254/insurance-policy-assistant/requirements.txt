@@ -1,9 +1,0 @@
-Flask
-python-dotenv
-google-genai
-httpx
-pydantic>=2,<3
-pypdf
-reportlab
-pytest
-gunicorn; sys_platform != "win32"

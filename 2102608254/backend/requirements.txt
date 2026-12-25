@@ -1,4 +1,8 @@
-Flask
-gunicorn
-python-dotenv
-supabase
+﻿Flask>=3.1,<4.0
+Flask-Cors>=5.0,<7.0
+python-dotenv>=1.0,<2.0
+pypdf>=7.4,<8.0
+reportlab>=4.2,<5.0
+pytest>=8.0,<10.0
+
+PyJWT[crypto]>=2.10,<3.0

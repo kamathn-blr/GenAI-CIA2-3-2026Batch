@@ -1,20 +1,56 @@
-# Local secrets: configure these in Render instead of committing them.
+﻿# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+.cache/
+.vite/
+
+# Local Python environments
+.venv/
+venv/
+
+# Local environment files (keep examples)
 .env
 .env.*
 !.env.example
-**/.env
-**/.env.*
-!**/.env.example
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.production.local
+backend/.env.local
 
-# Python environments and generated files
-venv/
-.venv/
-**/venv/
-**/.venv/
-__pycache__/
-**/__pycache__/
-*.py[cod]
+# Frontend dependencies and build output
 node_modules/
-**/node_modules/
-dist/
+frontend/node_modules/
+frontend/dist/
+.vercel/
 **/dist/
+**/build/
+
+# Private uploads and generated reports
+/uploads/
+/reports/
+/backend/uploads/
+/backend/reports/
+**/uploads/
+**/reports/
+*.pdf
+*.upload.part
+*.tmp
+
+# Local Supabase CLI state
+supabase/.temp/
+supabase/.branches/
+
+# Local credentials and extracted policy data
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.*
+**/extracted_text.json
