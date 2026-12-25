@@ -1,0 +1,56 @@
+﻿# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+.cache/
+.vite/
+
+# Local Python environments
+.venv/
+venv/
+
+# Local environment files (keep examples)
+.env
+.env.*
+!.env.example
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.production.local
+backend/.env.local
+
+# Frontend dependencies and build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vercel/
+**/dist/
+**/build/
+
+# Private uploads and generated reports
+/uploads/
+/reports/
+/backend/uploads/
+/backend/reports/
+**/uploads/
+**/reports/
+*.pdf
+*.upload.part
+*.tmp
+
+# Local Supabase CLI state
+supabase/.temp/
+supabase/.branches/
+
+# Local credentials and extracted policy data
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.*
+**/extracted_text.json
