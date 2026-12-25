@@ -181,8 +181,19 @@ function localInput(question,pending){
  const q=question.toLowerCase().replace(/(\d),(?=\d)/g,'$1').replace(/(\d+(?:\.\d+)?)\s*(k|lakhs?|crores?|million|thousand)\b/g,(_,n,m)=>String(+n*(m.startsWith('lakh')?1e5:m.startsWith('crore')?1e7:m==='million'?1e6:1000)))
  const patch={}
  if(/^(what if|explain|why|what does|what is|how do|how can|define)\b/.test(q))return patch
- const index=[/online store|shop|e-?commerce|marketplace|retail/,/static|portfolio|landing page/,/streaming|video|netflix/,/analytics|data pipeline/,/messag|real.time chat|chat app/,/app|website|portal|platform|booking|web site|blog/].findIndex(re=>re.test(q))
- if(index>=0)patch.type=types[(index+1)%6]
+ const kind=[
+  ['Online store',/online store|shop|e-?commerce|marketplace|retail/],
+  ['Static website',/static|portfolio|landing page/],
+  ['Media streaming',/streaming|video platform|netflix/],
+  ['Data analytics',/analytics|data pipeline/],
+  ['Real-time chat',/messag|real.time chat|chat app/],
+  ['Web app',/deep[ -]?learning|machine[ -]?learning|\bai\b|computer vision|face[ -]?recognition|facial recognition|biometric|attendance system|app|website|portal|platform|booking|web site|blog/]
+ ].find(([,re])=>re.test(q))
+ if(kind)patch.type=kind[0]
+ if(/face[ -]?recognition|facial recognition|biometric/.test(q)&&/attendance|student|class/.test(q)){
+  patch.name='Face recognition attendance system'
+  patch.jobs=true
+ }
  const users=q.match(/(\d+)\s*(?:daily\s+|active\s+)*(?:users|visitors|shoppers|students|people|customers|viewers|dau|per day|daily)\b(?!\s*(?:per month|monthly))/)||q.match(/(?:daily users|dau)\D{0,9}(\d+)/)
  if(users)patch.users=+users[1]
  const budget=q.match(/(?:₹|inr|rs\.?)\s*(\d+)/)||q.match(/(\d+)\s*(?:rupees|inr|rs\b)/)||q.match(/budget\s*(?:is|of|to|:)?\s*(\d+)/)
@@ -205,6 +216,11 @@ function localHelp(q){
  if(match)return terms[match]
  if(a)return a.reason+' '+spec(a)+'. For cost alternatives see Plan overview.'
  }
+ return ''
+}
+function localInsight(q,patch){
+ if(patch.name==='Face recognition attendance system'||/face[ -]?recognition|facial recognition/.test(q.toLowerCase()))return 'For this student attendance system, use a camera or classroom client, a secure API, face detection and embeddings for matching, and a database for attendance and audit records. Keep reference images encrypted, add consent, liveness checks and manual correction. GPU inference or model training needs a separate specialist estimate, but the surrounding application can still be planned here.'
+ if(patch.type)return 'I identified this as a '+patch.type.toLowerCase()+' and will keep that project context while collecting only the missing sizing details.'
  return ''
 }
 function complete(current,patch,estimateRest){
@@ -240,11 +256,12 @@ async function send(inChat){
  if(!response.ok)throw Error(result.error||'Gemini unavailable.')
  patch=clean(result.changes)
  answer=result.answer
- if(pending&&!Object.keys(patch).length&&/^\d+$/.test(question))patch=localInput(question,pending)
+ const inferred=localInput(question,pending)
+ for(const [key,value] of Object.entries(inferred))if(!(key in patch)&&current[key]===undefined)patch[key]=value
  }catch(err){
  fallback='Local mode · '+err.message
  patch=localInput(question,pending)
- answer=localHelp(question)
+ answer=localHelp(question)||localInsight(question,patch)
  }
  }
  const {next,assumed}=complete(current,patch,estimateRest)
