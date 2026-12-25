@@ -47,7 +47,7 @@ For a same-domain Vercel deployment, set `CORS_ORIGINS` to the exact production 
 1. Push the prepared project to GitHub or GitLab only when you are ready.
 2. Open the Vercel dashboard and choose **Add New → Project**.
 3. Import the repository.
-4. Set the project root to the repository root containing `vercel.json`.
+4. Set the Vercel Project Root Directory to `2102608254`. This is the folder containing `vercel.json`, `api/`, `backend/`, and `frontend/`. Do not select the college repository's top-level root directory.
 5. Leave the framework preset unset or use **Other**.
 6. Add the environment variable names and values listed above for Production.
 7. Confirm that `buildCommand` and `outputDirectory` are read from `vercel.json`.
