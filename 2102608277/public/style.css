@@ -15,15 +15,18 @@
   --color-ring: var(--color-accent);
   --color-destructive-fill: color-mix(in srgb, var(--color-destructive) 81%, var(--color-on-primary));
   --glass-background: rgba(20, 18, 16, 0.58);
-  --glass-elevated: rgba(34, 30, 26, 0.65);
+  --glass-elevated: rgba(34, 30, 26, 0.66);
+  --glass-modal: rgba(20, 18, 16, 0.72);
   --glass-accent-fill: rgba(214, 181, 133, 0.10);
-  --glass-border: rgba(255, 244, 224, 0.08);
-  --glass-border-active: rgba(214, 181, 133, 0.22);
-  --glass-highlight: inset 0 1px 0 0 rgba(255, 244, 224, 0.09);
-  --glass-shadow: var(--glass-highlight), 0 8px 32px rgba(0, 0, 0, 0.45);
-  --glass-blur: blur(20px) saturate(135%);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-border-active: rgba(214, 181, 133, 0.24);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-shadow: var(--glass-highlight), 0 8px 32px rgba(0, 0, 0, 0.42);
+  --glass-shadow-elevated: var(--glass-highlight), 0 12px 36px rgba(0, 0, 0, 0.50);
+  --glass-shadow-modal: var(--glass-highlight), 0 24px 64px rgba(0, 0, 0, 0.62);
+  --glass-blur: blur(15px) saturate(135%);
   --cta-hover-shadow: 0 0 20px rgba(214, 181, 133, 0.20);
-  --scrollbar-thumb: rgba(255, 244, 224, 0.12);
+  --scrollbar-thumb: rgba(255, 244, 224, 0.14);
   --workspace-header-height: 72px;
 }
 
@@ -57,8 +60,9 @@ body {
 
 #app-shell {
   background:
-    radial-gradient(circle at 75% 15%, rgba(214, 181, 133, 0.08), transparent 45%),
-    radial-gradient(circle at 20% 80%, rgba(180, 140, 90, 0.05), transparent 50%),
+    radial-gradient(circle at 75% 12%, rgba(214, 181, 133, 0.11), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(180, 140, 90, 0.08), transparent 52%),
+    radial-gradient(circle at 52% 48%, rgba(245, 242, 235, 0.03), transparent 40%),
     var(--color-background);
 }
 
@@ -96,6 +100,7 @@ button:hover:not(:disabled) { filter: none; }
 aside {
   position: fixed;
   inset: 0 auto 0 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   width: 234px;
@@ -153,7 +158,7 @@ header,
 header {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 20;
   height: var(--workspace-header-height);
   padding: 0 4%;
   border-bottom: 1px solid var(--color-border);
@@ -294,10 +299,14 @@ summary { color: var(--color-accent); font-size: 13px; cursor: pointer; }
 .branches { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
 .branches .node { margin: 0; border-color: var(--color-border); background: var(--color-card); }
 .diagram { padding: 20px 0; background: radial-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 17px 17px; }
-.ask { position: fixed; right: 24px; bottom: 22px; border-radius: 25px; }
+.ask { position: fixed; right: 24px; bottom: 22px; z-index: 30; border-radius: 25px; box-shadow: var(--glass-shadow-elevated); }
 
 dialog { width: min(570px, 95vw); max-height: 90vh; margin: auto; color: var(--color-foreground); }
-dialog::backdrop { background: rgb(6 5 5 / 66%); }
+dialog::backdrop {
+  background: rgba(6, 5, 5, 0.64);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 
 /* The native picker remains available when customizable select is unsupported. */
 select option { color: var(--color-foreground); background: var(--color-card); }
@@ -310,8 +319,8 @@ select option { color: var(--color-foreground); background: var(--color-card); }
     border: 1px solid var(--glass-border);
     border-radius: 9px;
     color: var(--color-foreground);
-    background: var(--glass-background);
-    box-shadow: var(--glass-shadow);
+    background: var(--glass-modal);
+    box-shadow: var(--glass-shadow-modal);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     transition: border-color 180ms ease;
@@ -334,7 +343,7 @@ svg { flex-shrink: 0; }
 
 /* Authentication entry screen */
 .auth-page { display: grid; grid-template-columns: minmax(420px, 1.05fr) minmax(460px, .95fr); min-height: 100vh; background: var(--color-background); }
-.auth-story { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 38px clamp(38px, 6vw, 88px); border-right: 1px solid var(--color-border); color: var(--color-foreground); background: var(--color-card); }
+.auth-story { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 38px clamp(38px, 6vw, 88px); border-right: 1px solid var(--color-border); color: var(--color-foreground); background: radial-gradient(circle at 80% 18%, rgba(214, 181, 133, 0.10), transparent 50%), radial-gradient(circle at 12% 88%, rgba(180, 140, 90, 0.06), transparent 48%), var(--color-card); }
 .auth-story::before { content: ""; position: absolute; top: -270px; right: -310px; width: 630px; height: 630px; border: 1px solid var(--color-border); border-radius: 50%; box-shadow: 0 0 0 90px rgba(214, 181, 133, 0.045), 0 0 0 180px rgba(214, 181, 133, 0.025); }
 .auth-story::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--color-border) 1px, transparent 1px), linear-gradient(90deg, var(--color-border) 1px, transparent 1px); background-size: 48px 48px; opacity: .22; mask-image: linear-gradient(to bottom, transparent, black 40%, transparent); }
 
@@ -372,7 +381,7 @@ svg { flex-shrink: 0; }
 .preview-metric strong { color: var(--color-foreground); }
 .auth-trust { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; color: var(--color-muted-foreground); font-size: 12px; }
 .auth-trust span { display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--color-border); border-radius: 50%; color: var(--color-accent); font-size: 10px; }
-.auth-form-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px clamp(35px, 7vw, 100px); background: var(--color-background); }
+.auth-form-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px clamp(35px, 7vw, 100px); background: radial-gradient(circle at 70% 20%, rgba(214, 181, 133, 0.08), transparent 48%), radial-gradient(circle at 25% 85%, rgba(180, 140, 90, 0.05), transparent 50%), var(--color-background); }
 .auth-card { width: min(430px, 100%); }
 .auth-mobile-brand { display: none; color: var(--color-foreground); }
 .auth-kicker { color: var(--color-accent); }
@@ -451,8 +460,8 @@ svg { flex-shrink: 0; }
 .saved-loading span { display: block; width: 32px; height: 32px; margin: 0 auto 17px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: saved-spin .8s linear infinite; }
 .saved-loading h3 { margin-bottom: 3px; }
 
-/* Shared warm glass across the workspace and chat. */
-aside, header, dialog, .card, .tile, .auth-preview, .demo-note, .saved-card,
+/* Shared warm frosted smoked-glass across the workspace, auth, and chat. */
+aside, header, dialog, .card, .tile, .note, .auth-preview, .demo-note, .saved-card,
 .logs, .msg, nav button, .chip, header .soft, .account-button, #brief, #question {
   border-color: var(--glass-border);
   background-color: var(--glass-background);
@@ -461,10 +470,23 @@ aside, header, dialog, .card, .tile, .auth-preview, .demo-note, .saved-card,
   backdrop-filter: var(--glass-blur);
 }
 
+aside, header {
+  box-shadow: var(--glass-shadow-elevated);
+}
+
+dialog {
+  background-color: var(--glass-modal);
+  box-shadow: var(--glass-shadow-modal);
+}
+
 .logs { border-radius: 12px; }
 .logs, nav button { box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow); }
 
 .me, header .soft, .account-button { background-color: var(--glass-elevated); }
+
+.card, .tile, .saved-card, .note {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
 
 aside nav button:not(:disabled):is(:hover, :focus-visible),
 aside nav button.on {
@@ -473,7 +495,7 @@ aside nav button.on {
 
 aside nav button.on { background-color: var(--glass-accent-fill); }
 
-header, dialog { transition: border-color 180ms ease; }
+header, dialog { transition: border-color 180ms ease, box-shadow 180ms ease; }
 
 header:is(:hover, :focus-within),
 dialog:is(:hover, :focus-within),
@@ -553,7 +575,7 @@ header :is(.soft, .account-button):focus-visible,
   #app-shell { background: var(--color-background); }
   #print { display: block; }
   .card, .node, .line, .tile { break-inside: avoid; box-shadow: none; }
-  .card, .tile { border-color: var(--color-border); background: var(--color-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card, .tile, .note { border-color: var(--color-border); background: var(--color-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .card { padding: 12px; }
   .diagram { break-inside: avoid; }
   * { print-color-adjust: exact; }
