@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DataForge · Workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body><aside><strong class="brand"><b>◈</b> DataForge</strong>
+<small>WORKSPACE</small>
+<nav><button data-page="Studio">✦ &nbsp; Generator</button><button data-page="Schema">▦ &nbsp; Schema</button><button data-page="Preview">⊞ &nbsp; Preview</button><button data-page="History">◷ &nbsp; History</button></nav>
+<footer><button id="theme">◐ &nbsp; Toggle theme</button></footer></aside>
+<main><header><span>Workspace &nbsp; / &nbsp; <strong id="title">Studio</strong></span><span id="mode">Local workspace</span><div id="account-controls" class="account-controls" hidden><span id="account-email" hidden></span><button id="account-action" type="button">Sign in</button></div></header>
+<section id="Studio"><h1>Generate test data</h1><p>Describe a dataset or build your own schema. Review the results before exporting.</p>
+<article class="hero"><div class="line"><strong>✦ &nbsp; AI assistant</strong><small id="ai">GEMINI</small></div>
+<textarea id="prompt" aria-label="Instructions" placeholder="Generate 500 Indian customers with unique emails, salaries between ₹20,000 and ₹90,000 and 2,000 linked orders…"></textarea>
+<div class="line"><button id="example">Try an example</button><button class="primary" id="ask">✦ &nbsp; Apply with Gemini</button></div><div id="reply"></div></article>
+<div class="line"><h2>Dataset configuration</h2><button id="open">Edit schema ↗</button></div><article id="setup"></article>
+</section>
+<section id="Schema" hidden><h1>Schema editor</h1><p>Import simple CREATE TABLE statements or define your own fields.</p>
+<div class="bar"><button id="addTable">＋ Table</button><button id="import">↑ Import SQL</button><input type="file" accept=".sql" hidden id="upload"><button id="back">Return to generator</button></div>
+<div id="editor"></div><p>PK means primary key. For a foreign key, enter the parent key as customers.id. References override the generator. Choice values use commas. In a format, use STU-#### for a padded index, @ for a letter, or {i} for the row number.</p></section>
+<section id="Preview" hidden><h1>Data preview</h1><div id="results"></div></section>
+<section id="History" hidden><h1>Generation history</h1><p>Saved configurations and seeds on this browser. Open a run to rebuild its rows and export them.</p><div id="runs"></div></section>
+<div id="generate" class="line"><span id="total"></span><button class="primary" id="run">Generate data &nbsp; →</button></div>
+<dialog id="modal"><div id="inside"></div><button id="close">Close</button></dialog>
+<div id="toast" role="status" hidden></div></main><script type="module" src="/app.js"></script></body></html>

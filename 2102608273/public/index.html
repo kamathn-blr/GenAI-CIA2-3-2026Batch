@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · DataForge</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <div class="auth-intro">
+      <a class="auth-brand" href="/"><span aria-hidden="true">◈</span> DataForge</a>
+      <div class="auth-illustration" aria-hidden="true">
+        <div class="sample-table">
+          <div class="sample-name"><span>▦</span> customers</div>
+          <div class="sample-row sample-head"><span>id</span><span>name</span></div>
+          <div class="sample-row"><span>01</span><span>Aditi Rao</span></div>
+          <div class="sample-row"><span>02</span><span>Kabir Sen</span></div>
+        </div>
+        <div class="sample-connector"></div>
+        <div class="sample-table sample-orders">
+          <div class="sample-name"><span>▦</span> orders</div>
+          <div class="sample-row sample-head"><span>id</span><span>customer_id</span></div>
+          <div class="sample-row"><span>01</span><span>02</span></div>
+          <div class="sample-row"><span>02</span><span>01</span></div>
+        </div>
+      </div>
+      <div class="auth-intro-copy">
+        <strong>Generate linked test data.</strong>
+        <p>Design a schema, preview the rows, and export your dataset.</p>
+      </div>
+    </div>
+
+    <section class="auth-content" aria-labelledby="account-heading">
+      <div class="auth-form-wrap">
+        <div id="account-modes" class="auth-switch" role="group" aria-label="Account action">
+          <button type="button" data-account-mode="login" aria-pressed="true">Sign in</button>
+          <button type="button" data-account-mode="signup" aria-pressed="false">Sign up</button>
+        </div>
+        <h1 id="account-heading">Welcome back</h1>
+        <p id="account-description">Sign in to your DataForge account.</p>
+
+        <form id="account-form" method="post" action="/api/account">
+          <label for="account-email">Email address</label>
+          <input id="account-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" maxlength="254" required>
+
+          <label for="account-password">Password</label>
+          <div class="auth-password">
+            <input id="account-password" name="password" type="password" autocomplete="current-password" aria-describedby="password-hint" placeholder="Enter your password" maxlength="128" required>
+            <button id="password-toggle" type="button" aria-label="Show password" aria-controls="account-password">Show</button>
+          </div>
+          <div id="password-hint" hidden>Use at least 12 characters.</div>
+          <p id="account-error" role="alert" hidden></p>
+          <p id="account-notice" role="status" hidden></p>
+          <button id="account-submit" class="primary" type="submit" disabled>Sign in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div id="active-session" class="auth-session" hidden>
+          <a class="auth-continue" href="/workspace">Open workspace <span aria-hidden="true">→</span></a>
+          <button id="landing-sign-out" type="button">Sign out</button>
+          <p id="session-error" role="alert" hidden></p>
+        </div>
+
+        <a id="guest-entry" class="auth-guest" href="/workspace">Continue as guest <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/login.js"></script>
+</body>
+</html>
