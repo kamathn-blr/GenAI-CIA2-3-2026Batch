@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">
 <defs>
-<linearGradient id="f" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9dceff"/></linearGradient>
-<linearGradient id="b" x2=".8" y2="1"><stop stop-color="#53c3ff"/><stop offset="1" stop-color="#214bda"/></linearGradient>
-<linearGradient id="g"><stop stop-color="#079e9d"/><stop offset=".6" stop-color="#6ce8d3"/><stop offset="1" stop-color="#11b3b8"/></linearGradient>
+<linearGradient id="f" x2=".2" y2="1"><stop stop-color="#F5F2EB"/><stop offset="1" stop-color="#A39E93"/></linearGradient>
+<linearGradient id="b" x2=".8" y2="1"><stop stop-color="#A39E93"/><stop offset="1" stop-color="#221E1A"/></linearGradient>
+<linearGradient id="g"><stop stop-color="#221E1A"/><stop offset=".6" stop-color="#A39E93"/><stop offset="1" stop-color="#82766A"/></linearGradient>
 <path id="c" d="M132 107a27 27 0 0 1 3-54 43 43 0 0 1 84-4 30 30 0 1 1 7 58Z"/>
-<g id="plate"><path fill="#234bc4" d="M98 111v11l80 38 83-38v-11Z"/><path fill="url(#b)" stroke="#92caff" d="M98 111l80-38 83 38-83 38Z"/></g>
-<g id="box"><path fill="#2857dc" d="M0 0v17l37 18V18Z"/><path fill="#153a9f" d="M37 18l36-18v17L37 35Z"/><path fill="url(#f)" d="M0 0l36-17L73 0 37 18Z"/><path stroke="#7fffe3" stroke-width="3" d="M7 10l8 4"/></g>
-<g id="disk"><path fill="url(#g)" d="M0 0v16a28 10 0 0 0 56 0V0"/><ellipse rx="28" ry="10" cx="28" fill="#abfff0" stroke="#28cabc"/></g>
+<g id="plate"><path fill="#141210" d="M98 111v11l80 38 83-38v-11Z"/><path fill="url(#b)" stroke="#82766A" d="M98 111l80-38 83 38-83 38Z"/></g>
+<g id="box"><path fill="#221E1A" d="M0 0v17l37 18V18Z"/><path fill="#141210" d="M37 18l36-18v17L37 35Z"/><path fill="url(#f)" d="M0 0l36-17L73 0 37 18Z"/><path stroke="#F5F2EB" stroke-width="3" d="M7 10l8 4"/></g>
+<g id="disk"><path fill="url(#g)" d="M0 0v16a28 10 0 0 0 56 0V0"/><ellipse rx="28" ry="10" cx="28" fill="#A39E93" stroke="#F5F2EB"/></g>
 </defs>
-<g fill="none" stroke="#83acf7" stroke-width="1.6" stroke-dasharray="5 4"><path d="M19 110l77-38 196 96 53-27M34 130l102 51 174-89M111 111H26M238 111h85"/></g>
+<g fill="none" stroke="#82766A" stroke-width="1.6" stroke-dasharray="5 4"><path d="M19 110l77-38 196 96 53-27M34 130l102 51 174-89M111 111H26M238 111h85"/></g>
 <use href="#plate" y="19"/><use href="#plate" y="5"/><use href="#plate" y="-9"/>
-<use href="#c" fill="url(#b)" x="10" y="7"/><use href="#c" fill="url(#f)" stroke="white" stroke-width="2"/>
-<path d="M181 88V49m-16 16 16-16 16 16" stroke="#3477ef" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" fill="none"/>
+<use href="#c" fill="url(#b)" x="10" y="7"/><use href="#c" fill="url(#f)" stroke="#F5F2EB" stroke-width="2"/>
+<path d="M181 88V49m-16 16 16-16 16 16" stroke="#221E1A" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" fill="none"/>
 <g transform="translate(23 132)"><use href="#box"/><use href="#box" y="-21"/><use href="#box" y="-42"/></g>
 <g transform="translate(272 128)"><use href="#disk"/><use href="#disk" y="-18"/><use href="#disk" y="-36"/></g>
-<path d="M70 37h16m-8-8v16m207-4h12m-6-6v12" stroke="#5ca0f4" stroke-width="3"/>
+<path d="M70 37h16m-8-8v16m207-4h12m-6-6v12" stroke="#A39E93" stroke-width="3"/>
 </svg>
