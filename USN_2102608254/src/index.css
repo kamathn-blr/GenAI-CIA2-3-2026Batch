@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+@import "tailwindcss";
+:root { font-family: 'DM Sans', sans-serif; color: #10233f; background: #f6f8fc; font-synthesis: none; }
+* { box-sizing: border-box; } body { margin: 0; min-width: 320px; background: radial-gradient(circle at 10% 0%, rgba(219,234,254,.55), transparent 27rem), #f6f8fc; } h1,h2,h3,h4 { font-family: 'Manrope', sans-serif; } button,input { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid rgba(37,99,235,.28); outline-offset: 2px; }
+::selection { background: #bfdbfe; color: #10233f; }
+.soft-shadow { box-shadow: 0 12px 40px rgba(31,55,91,.08); }
+.card-hover { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(31,55,91,.12); border-color: #bfdbfe; }
+.eyebrow { letter-spacing: .16em; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.auth-field { display: block; color: #334155; font-size: .875rem; font-weight: 700; line-height: 1.25rem; }
+.auth-field-control { position: relative; margin-top: .5rem; }
+.auth-field-icon { position: absolute; left: .8rem; top: 50%; z-index: 1; color: #94a3b8; transform: translateY(-50%); pointer-events: none; }
+.auth-input { display: block; width: 100%; min-height: 2.75rem; border: 1px solid #d8e1ed; border-radius: .75rem; background: #fff; color: #10233f; padding: .7rem .8rem .7rem 2.6rem; font-size: .875rem; line-height: 1.25rem; outline: none; box-shadow: 0 1px 2px rgba(15, 35, 63, .03); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.auth-input::placeholder { color: #94a3b8; }
+.auth-input:hover { border-color: #b8c8dd; }
+.auth-input:focus { border-color: #60a5fa; background: #fff; box-shadow: 0 0 0 4px rgba(191, 219, 254, .7); }
+.auth-input:disabled, .auth-input[readonly] { background: #f8fafc; color: #64748b; }
+.grid-bg { background-image: linear-gradient(rgba(57,113,200,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(57,113,200,.05) 1px, transparent 1px); background-size: 38px 38px; }
+.scrollbar::-webkit-scrollbar { width: 6px; } .scrollbar::-webkit-scrollbar-thumb { background: #d9e3f2; border-radius: 8px; }
