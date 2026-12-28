@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     auth_required: bool = True
     max_pdf_size_mb: int = 25
-    allowed_origins: list[str] = ["http://localhost:5173"]
+    allowed_origins: str = "http://localhost:5173"
     supabase_url: str = ""
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""
@@ -32,12 +32,24 @@ class Settings(BaseSettings):
 
     @field_validator("allowed_origins", mode="before")
     @classmethod
-    def parse_origins(cls, value: str | list[str]) -> list[str]:
-        return [x.strip() for x in value.split(",") if x.strip()] if isinstance(value, str) else value
+    def parse_origins(cls, value: str) -> str:
+        return str(value).strip()
 
     @property
     def max_pdf_size_bytes(self) -> int:
         return self.max_pdf_size_mb * 1024 * 1024
+
+    @property
+    def cors_origins(self) -> list[str]:
+        value = self.allowed_origins.strip()
+        if value.startswith("["):
+            import json
+            try:
+                parsed = json.loads(value)
+                return [str(origin).strip() for origin in parsed if str(origin).strip()]
+            except json.JSONDecodeError:
+                pass
+        return [origin.strip() for origin in value.split(",") if origin.strip()]
 
 @lru_cache
 def get_settings() -> Settings:
