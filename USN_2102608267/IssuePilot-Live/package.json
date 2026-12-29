@@ -1,0 +1,17 @@
+{
+  "name": "issuepilot-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x"
+  },
+  "scripts": {
+    "build": "esbuild ./src/supabase-browser.js --bundle --format=esm --platform=browser --target=es2020 --outfile=./public/assets/issuepilot-supabase.js",
+    "start": "npm run build && node server/index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "esbuild": "^0.28.2"
+  }
+}

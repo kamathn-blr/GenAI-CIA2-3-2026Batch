@@ -1,0 +1,113 @@
+#ip-cloud-root {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10000;
+  color: #eef2ff;
+  font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#ip-cloud-root button,
+#ip-cloud-root input {
+  font: inherit;
+}
+
+#ip-cloud-trigger,
+#ip-cloud-panel {
+  border: 1px solid rgba(148, 163, 184, .28);
+  background: rgba(15, 23, 42, .94);
+  box-shadow: 0 14px 40px rgba(2, 6, 23, .34);
+  backdrop-filter: blur(16px);
+}
+
+#ip-cloud-trigger {
+  border-radius: 999px;
+  color: #e0e7ff;
+  cursor: pointer;
+  padding: 10px 15px;
+}
+
+#ip-cloud-trigger[data-connected="true"] {
+  border-color: rgba(52, 211, 153, .42);
+}
+
+#ip-cloud-panel {
+  position: absolute;
+  right: 0;
+  bottom: 52px;
+  width: min(340px, calc(100vw - 32px));
+  border-radius: 16px;
+  padding: 16px;
+}
+
+#ip-cloud-panel[hidden],
+#ip-cloud-root [hidden] {
+  display: none !important;
+}
+
+.ip-cloud-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#ip-cloud-panel p {
+  color: #cbd5e1;
+  margin: 12px 0;
+}
+
+#ip-cloud-panel label {
+  display: block;
+  color: #cbd5e1;
+  margin: 12px 0 6px;
+}
+
+#ip-cloud-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, .35);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, .75);
+  color: #f8fafc;
+  padding: 10px 12px;
+}
+
+#ip-cloud-panel button {
+  border: 1px solid rgba(148, 163, 184, .3);
+  border-radius: 9px;
+  background: transparent;
+  color: #e2e8f0;
+  cursor: pointer;
+  padding: 8px 11px;
+}
+
+#ip-cloud-panel button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+#ip-cloud-panel .ip-cloud-primary {
+  width: 100%;
+  margin-top: 10px;
+  background: #6d5dfc;
+  border-color: #6d5dfc;
+  color: white;
+}
+
+#ip-cloud-message[data-kind="error"] {
+  color: #fca5a5;
+}
+
+#ip-cloud-panel small {
+  display: block;
+  color: #94a3b8;
+  margin-top: 14px;
+}
+
+@media (max-width: 560px) {
+  #ip-cloud-root {
+    right: 12px;
+    bottom: 12px;
+  }
+}
