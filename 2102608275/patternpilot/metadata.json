@@ -1,0 +1,6 @@
+{
+  "name": "PatternPilot",
+  "description": "Find and understand software design patterns with friendly explanations, interactive code analysis, UML diagrams, and a public developer API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

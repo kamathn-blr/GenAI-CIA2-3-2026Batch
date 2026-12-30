@@ -1,0 +1,525 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-midnight: #010314;
+  --color-iris: #6d4aff;
+  --color-iris-soft: #9e8aff;
+}
+
+:root {
+  --surface-canvas: #f7f6fc;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #efedf9;
+  --ink-primary: #0c0e1f;
+  --ink-secondary: #4e516c;
+  --ink-muted: #767a96;
+  --rule-hairline: rgba(24, 22, 62, 0.09);
+  --accent-iris: #5b3df5;
+}
+
+.dark {
+  --surface-canvas: #010314;
+  --surface-elevated: #06081a;
+  --surface-subtle: #0c0f28;
+  --ink-primary: #ffffff;
+  --ink-secondary: #9c9eb8;
+  --ink-muted: #6f7292;
+  --rule-hairline: rgba(255, 255, 255, 0.085);
+  --accent-iris: #8b73ff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+}
+
+/* Precision architectural grid texture */
+.bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(12, 14, 31, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(12, 14, 31, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+.ev-dot-field {
+  background-image: radial-gradient(rgba(91, 61, 245, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 42%, black 22%, transparent 76%);
+  mask-image: radial-gradient(ellipse 68% 64% at 50% 42%, black 22%, transparent 76%);
+}
+
+.dark .ev-dot-field {
+  background-image: radial-gradient(rgba(220, 212, 255, 0.24) 1px, transparent 1px);
+}
+
+@utility hairline-rule {
+  border-color: var(--rule-hairline);
+}
+
+/* Evervault-inspired luminous iris horizon (bottom-lit hero & showcase arch) */
+.ev-hero-horizon {
+  background:
+    radial-gradient(110% 82% at 50% 112%, #f4f1ff 0%, #c8bcff 14%, #7b5cff 34%, #37238a 58%, #0d0c28 76%, #030414 100%),
+    linear-gradient(180deg, #030414 0%, #05061a 100%);
+}
+
+.ev-hero-top-arch {
+  background: radial-gradient(88% 72% at 50% 14%, #020416 0%, #030519 42%, rgba(3, 5, 25, 0.85) 58%, rgba(3, 5, 25, 0) 86%);
+}
+
+/* Inverted top-glowing showcase horizon */
+.ev-showcase-glow {
+  background:
+    radial-gradient(96% 85% at 14% 0%, #efe9ff 0%, #bbaaff 18%, #6c4df6 40%, #2a1d6c 64%, #06071c 86%, #030416 100%);
+}
+
+/* Lower-right bento card luminous sweep */
+.ev-card-glow-br {
+  background:
+    radial-gradient(92% 96% at 88% 112%, #efe9ff 0%, #c0b0ff 16%, #6e4ff8 38%, #261860 64%, #06081a 88%);
+}
+
+/* Bottom-left bento card luminous sweep */
+.ev-card-glow-bl {
+  background:
+    radial-gradient(95% 92% at 16% 112%, #ebe4ff 0%, #b39eff 16%, #6646f2 38%, #221556 64%, #06081a 88%);
+}
+
+/* Bottom horizon edge glow (for Why PatternPilot & Closing CTA) */
+.ev-bottom-horizon {
+  background:
+    radial-gradient(95% 74% at 50% 118%, #e4dcff 0%, #9b84ff 18%, #5b3df0 38%, #1d144d 64%, rgba(1, 3, 20, 0) 88%);
+}
+
+/* Subtle top-right and top-left rim sheen for dark bento cards */
+.ev-bento-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbff 100%);
+  border: 1px solid rgba(24, 22, 62, 0.085);
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(24, 22, 62, 0.03),
+    0 12px 28px -20px rgba(68, 52, 168, 0.12);
+  transition: border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ev-bento-card:hover {
+  border-color: rgba(91, 61, 245, 0.24);
+  box-shadow: 0 2px 6px rgba(24, 22, 62, 0.04),
+    0 18px 40px -22px rgba(91, 61, 245, 0.2);
+}
+
+.dark .ev-bento-card {
+  background: #050719;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.dark .ev-bento-card:hover {
+  border-color: rgba(180, 166, 255, 0.22);
+  box-shadow: inset 0 1px 0 0 rgba(220, 213, 255, 0.11),
+    0 20px 50px -24px rgba(109, 74, 255, 0.22);
+}
+
+/* Unified elevated workbench panel (eliminates charcoal-vs-midnight clash) */
+.ev-panel-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbff 100%);
+  border: 1px solid rgba(24, 22, 62, 0.09);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(24, 22, 62, 0.03),
+    0 16px 38px -24px rgba(68, 52, 168, 0.14);
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .ev-panel-card {
+  background: linear-gradient(180deg, rgba(11, 14, 38, 0.94) 0%, rgba(6, 8, 25, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.065),
+    0 24px 60px -30px rgba(0, 0, 0, 0.75);
+}
+
+/* Recessed input field harmonizing seamlessly inside .ev-panel-card */
+.ev-input-surface {
+  background-color: #f4f2fb;
+  border: 1px solid rgba(24, 22, 62, 0.1);
+  color: #0c0e1f;
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ev-input-surface::placeholder {
+  color: #7b7e98;
+}
+
+.ev-input-surface:hover:not(:focus) {
+  border-color: rgba(12, 14, 31, 0.16);
+}
+
+.ev-input-surface:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: rgba(91, 61, 245, 0.55);
+  box-shadow: 0 0 0 3px rgba(91, 61, 245, 0.12);
+}
+
+.dark .ev-input-surface {
+  background-color: #020413;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  color: #f4f4fb;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.dark .ev-input-surface::placeholder {
+  color: #5f6382;
+}
+
+.dark .ev-input-surface:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.dark .ev-input-surface:focus {
+  background-color: #03061a;
+  border-color: rgba(139, 115, 255, 0.62);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0 0 3px rgba(139, 115, 255, 0.16),
+    0 0 24px -8px rgba(109, 74, 255, 0.35);
+}
+
+/* Primary pill button with intentional frosted disabled state (no muddy gray opacity-50) */
+.ev-btn-primary {
+  background-color: #0c0e1f;
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 20px -10px rgba(12, 14, 31, 0.45);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ev-btn-primary:hover:not(:disabled) {
+  background-color: #191c3a;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px rgba(12, 14, 31, 0.42);
+}
+
+.ev-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.ev-btn-primary:disabled {
+  background-color: rgba(12, 14, 31, 0.055);
+  color: rgba(12, 14, 31, 0.38);
+  border-color: rgba(12, 14, 31, 0.075);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.dark .ev-btn-primary {
+  background-color: #ffffff;
+  color: #050719;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 6px 18px -10px rgba(139, 115, 255, 0.25);
+}
+
+.dark .ev-btn-primary:hover:not(:disabled) {
+  background-color: #f0edff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 10px 24px -10px rgba(139, 115, 255, 0.32);
+}
+
+.dark .ev-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.dark .ev-btn-primary:disabled {
+  background-color: rgba(255, 255, 255, 0.055);
+  color: rgba(200, 198, 224, 0.42);
+  border-color: rgba(255, 255, 255, 0.085);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Subtle top ambient light wash on inner pages so every route feels cohesive */
+.ev-page-ambient {
+  position: relative;
+}
+
+.ev-page-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 360px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(58% 92% at 50% -20%, rgba(91, 61, 245, 0.05) 0%, rgba(139, 115, 255, 0.015) 55%, transparent 80%);
+}
+
+.dark .ev-page-ambient::before {
+  background: radial-gradient(58% 92% at 50% -20%, rgba(109, 74, 255, 0.12) 0%, rgba(109, 74, 255, 0.025) 56%, transparent 80%);
+}
+
+/* Dual-tone muted headline helper */
+.ev-muted-word {
+  color: rgba(12, 14, 31, 0.46);
+}
+
+.dark .ev-muted-word {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Silky diagonal skeleton shimmer (replaces flat pulse gray bars) */
+@keyframes ev-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ev-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(12, 14, 31, 0.05) 25%,
+    rgba(91, 61, 245, 0.08) 50%,
+    rgba(12, 14, 31, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: ev-shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+.dark .ev-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.045) 25%,
+    rgba(139, 115, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.045) 75%
+  );
+  background-size: 200% 100%;
+  animation: ev-shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+/* Subtle Mermaid diagram sizing */
+.mermaid-svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Sleek refined scrollbars matching the midnight palette */
+.dark * {
+  scrollbar-color: rgba(158, 138, 255, 0.22) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+@keyframes ev-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-ev-float {
+  animation: ev-float-slow 8s ease-in-out infinite;
+}
+
+/* Subtle filmic noise overlay to eliminate dark-mode gradient banding */
+.ev-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.036;
+  mix-blend-mode: overlay;
+}
+
+/* Seamless edge-masked infinite kinetic marquee */
+.ev-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+}
+
+@keyframes ev-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ev-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ev-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ev-marquee-left 36s linear infinite;
+}
+
+.ev-marquee-track-rev {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ev-marquee-right 42s linear infinite;
+}
+
+.ev-marquee-wrap:hover .ev-marquee-track,
+.ev-marquee-wrap:hover .ev-marquee-track-rev {
+  animation-play-state: paused;
+}
+
+/* Delicate orbital halo ring for Spotlight band */
+@keyframes ev-orbit-slow {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.ev-orbit-slow {
+  animation: ev-orbit-slow 52s linear infinite;
+}
+
+/* Subtle diagonal sheen across hero announcement pill */
+@keyframes ev-pill-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.ev-pill-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  animation: ev-pill-sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Gentle breathing radar ring for Anti-pattern card */
+@keyframes ev-radar-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+.ev-radar-ring {
+  animation: ev-radar-pulse 4.8s ease-in-out infinite;
+}
+
+.ev-radar-ring-delay {
+  animation: ev-radar-pulse 4.8s ease-in-out 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ev-float,
+  .ev-shimmer,
+  .ev-marquee-track,
+  .ev-marquee-track-rev,
+  .ev-orbit-slow,
+  .ev-radar-ring,
+  .ev-radar-ring-delay,
+  .ev-pill-sheen::after {
+    animation: none !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background-color: #6d4aff;
+  color: #ffffff;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #c8bcff;
+  outline-offset: 2px;
+}

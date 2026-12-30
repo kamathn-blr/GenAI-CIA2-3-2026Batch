@@ -1,0 +1,168 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBookmarkId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-z0-9-]+$');
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['Python', 'Java', 'JavaScript', 'C++'];
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in ['Creational', 'Structural', 'Behavioral'];
+    }
+
+    function isParentUserValid(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    // --- Validation Blueprints (synced verbatim with firebase-blueprint.json) ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid && data.uid == userId &&
+        data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        isValidLanguage(data.preferredLanguage) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStringList(val, maxItems, maxItemLen) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || (val[0] is string && val[0].size() <= maxItemLen));
+    }
+
+    function isValidRecommendationsList(val) {
+      return val is list &&
+        val.size() <= 5 &&
+        (val.size() == 0 || (val[0] is map && val[0].keys().hasOnly(['pattern', 'category', 'fitScore', 'whyItFits', 'whenNotToUse', 'exampleCode'])));
+    }
+
+    function isValidIssuesList(val) {
+      return val is list &&
+        val.size() <= 12 &&
+        (val.size() == 0 || (val[0] is map && val[0].keys().hasOnly(['name', 'severity', 'explanation', 'fixHint'])));
+    }
+
+    function isValidAnalysis(data, userId) {
+      return data.keys().hasAll(['ownerId', 'kind', 'title', 'language', 'inputText', 'resultSummary', 'createdAt']) &&
+        data.keys().hasOnly([
+          'ownerId', 'kind', 'title', 'language', 'inputText', 'resultSummary',
+          'resultPattern', 'resultCategory', 'confidence', 'why', 'beginnerTip',
+          'outputCode', 'mermaid', 'keyClues', 'recommendations', 'issues', 'createdAt'
+        ]) &&
+        data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId &&
+        data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.kind is string && data.kind in ['identify', 'recommend', 'antipatterns', 'refactor'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        isValidLanguage(data.language) &&
+        data.inputText is string && data.inputText.size() >= 1 && data.inputText.size() <= 6000 &&
+        data.resultSummary is string && data.resultSummary.size() >= 1 && data.resultSummary.size() <= 1500 &&
+        (!('resultPattern' in data) || (data.resultPattern is string && data.resultPattern.size() <= 100)) &&
+        (!('resultCategory' in data) || (data.resultCategory is string && data.resultCategory.size() <= 40)) &&
+        (!('confidence' in data) || (data.confidence is number && data.confidence >= 0 && data.confidence <= 100)) &&
+        (!('why' in data) || (data.why is string && data.why.size() <= 3000)) &&
+        (!('beginnerTip' in data) || (data.beginnerTip is string && data.beginnerTip.size() <= 600)) &&
+        (!('outputCode' in data) || (data.outputCode is string && data.outputCode.size() <= 12000)) &&
+        (!('mermaid' in data) || (data.mermaid is string && data.mermaid.size() <= 4000)) &&
+        (!('keyClues' in data) || isValidStringList(data.keyClues, 12, 300)) &&
+        (!('recommendations' in data) || isValidRecommendationsList(data.recommendations)) &&
+        (!('issues' in data) || isValidIssuesList(data.issues)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId, patternId) {
+      return data.keys().hasAll(['ownerId', 'patternId', 'patternName', 'category', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'patternId', 'patternName', 'category', 'createdAt']) &&
+        data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId &&
+        data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.patternId is string && data.patternId == patternId && isValidBookmarkId(data.patternId) &&
+        data.patternName is string && data.patternName.size() >= 1 && data.patternName.size() <= 80 &&
+        isValidCategory(data.category) &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Private per-user profile (Google and Email/Password owners only).
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'preferredLanguage', 'updatedAt']);
+      allow delete: if false;
+
+      // Saved analysis history snapshots (immutable after creation).
+      match /analyses/{analysisId} {
+        allow get: if isOwner(userId) && isValidId(analysisId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(analysisId) &&
+          isOwner(userId) &&
+          isValidAnalysis(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          isParentUserValid(userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(analysisId);
+      }
+
+      // Bookmarked design patterns (toggle via create/delete).
+      match /bookmarks/{patternId} {
+        allow get: if isOwner(userId) && isValidBookmarkId(patternId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidBookmarkId(patternId) &&
+          isOwner(userId) &&
+          isValidBookmark(incoming(), userId, patternId) &&
+          incoming().createdAt == request.time &&
+          isParentUserValid(userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidBookmarkId(patternId);
+      }
+    }
+  }
+}
