@@ -10,14 +10,14 @@ Cloud infrastructure planning can be difficult for beginners because it requires
 
 ## Key features
 
-- **AI-assisted requirement gathering:** Gemini interprets natural-language project descriptions, extracts planning inputs, asks for missing information, and explains cloud concepts in beginner-friendly language.
+- **AI-assisted requirement gathering:** Gemini interprets natural-language project descriptions, extracts planning inputs, decides whether a project-specific follow-up is essential, and explains cloud concepts in beginner-friendly language. It can proceed with clearly disclosed estimates when an unknown is not important enough to ask about.
 - **Guided planning fallback:** The application can collect and validate requirements through a structured form even when Gemini is not configured.
 - **Multiple workload profiles:** Supports web applications, online stores, static websites, media streaming, data analytics, and real-time chat applications.
 - **Resource estimation:** Calculates suggested server count, vCPU, RAM, database capacity, object storage, backup space, outbound data, load balancing, firewall, CDN, cache, and queue requirements.
 - **Multi-cloud comparison:** Produces Economy, Balanced, and High Performance estimates for AWS, Microsoft Azure, and Google Cloud, giving nine combinations for each project.
 - **Budget-aware recommendations:** Selects an option based on workload type, peak demand, and monthly budget, and shows the shortfall when no option fits the budget.
 - **What-if analysis:** Lets users change demand assumptions or manually compare CPU, RAM, and server-count scenarios before applying them to the active plan.
-- **Cost reports:** Displays monthly and annual INR estimates, growth forecasts, cost breakdowns, and downloadable CSV data. Reports can also be saved as PDF through the browser.
+- **Complete project reports:** Includes project requirements, planning assumptions, recommended architecture and mapped services, security guidance, itemized costs, all provider and tier comparisons, growth forecasts, savings ideas, and the available project conversation. Export as PDF through the browser print dialog, Word-compatible DOC, or CSV.
 - **Secure project workspace:** Supabase email authentication and Row Level Security allow users to save, reopen, update, and delete only their own projects.
 
 ## Planning inputs and outputs
@@ -81,14 +81,14 @@ Users can create an account, verify their email, sign in, resend verification, r
 
 ## Five-minute demo
 1. Enter "I am building an event booking site for 3,000 students per day. Ticket sales get five times the normal traffic. I need background jobs for confirmation emails. Budget ₹20,000 per month."
-2. Reply to follow-ups in chat or ask "What does outbound data mean?" Say "estimate" to accept example values for missing details. The overview opens automatically when workload, daily users, budget, storage and monthly outbound data are known. Growth defaults to 40% and peak to 2× when omitted. Review the sample assumptions and edit in chat. The guided form remains optional. The budget is a monthly ceiling.
+2. Reply to any project-specific follow-up or ask "What does outbound data mean?" Gemini decides whether it needs more context for this workload. Say "estimate" to accept clearly labeled values for anything else it can safely assume. Review assumptions and edit them in chat. The guided form remains optional. The budget is a monthly ceiling.
 3. Compare providers and tiers. Open Architecture. Ask Gemini why the database and queue are included. A queue does not include email delivery charges.
 4. In What-if analysis increase storage or change peak load. Try manual CPU and RAM overrides for comparison only. Apply demand changes to update the active plan.
-5. Open Report. Save as PDF using your browser print dialog or download the nine combinations as CSV.
+5. Open Report. Save as PDF through your browser print dialog, download a Word-compatible DOC, or download the nine combinations as CSV.
 6. Start a new project and compare a static portfolio with a real-time chat app. Template cards populate example data. Replace example values or start fresh for your own project.
 
 ## How it works
-The browser in public/app.js collects and validates inputs. api/chat.js sends direct server-side requests to Gemini. Gemini extracts changes, recommends a workload profile and optional services, asks follow-ups and answers questions. Check suggestions before applying. Unsupported projects such as GPU training require separate specialist estimates.
+The browser in public/app.js collects and validates inputs and prepares complete project reports. api/chat.js sends direct server-side requests to Gemini. Gemini extracts changes, recommends a workload profile and optional services, decides when a project-specific follow-up is necessary, and answers questions. Check suggestions before applying. Unsupported components such as GPU training require separate specialist estimates.
 
 public/model.js uses illustrative INR rates. Demand units are daily users multiplied by workload weight and peak multiplier, divided by 10,000 and rounded up. Tier headroom is 1, 1.3 or 1.7. Server count depends on CPU and memory capacity. High performance has a two-server minimum for dynamic workloads. Each DB unit is a pricing placeholder for six demand units, doubled for high performance. Static hosting uses no DB or app server. The model assumes a 22% outbound cost reduction with CDN and backup space of 25%, 50% or 100% of stored GB. Annual totals use twelve flat months. Forecast growth is linear. Recommendation targets Balanced, High performance for peak multiplier five or above, or Economy for static hosting. If over budget the least expensive option is shown with any shortfall.
 

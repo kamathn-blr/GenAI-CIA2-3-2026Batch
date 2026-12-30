@@ -37,7 +37,7 @@ async function saveProject(){
  if(!r||!a)return
  const now=Date.now()
  if(!activeProjectId)activeProjectId=globalThis.crypto?.randomUUID?.()||now.toString(36)+Math.random().toString(36).slice(2,8)
- const saved={id:activeProjectId,requirements:{...r},selection:{t:a.t,p:a.p},assumptions:[...assumptions],notice,log:log.slice(-20).map(x=>({text:String(x.text).slice(0,3000),me:!!x.me})),updatedAt:now}
+ const saved={id:activeProjectId,requirements:{...r},selection:{t:a.t,p:a.p},assumptions:[...assumptions],notice,log:log.slice(-100).map(x=>({text:String(x.text).slice(0,3000),me:!!x.me})),updatedAt:now}
  projectMessage='Saving securely…';render()
  try{
   if(window.CloudPilotProjects)await window.CloudPilotProjects.upsert(saved)
@@ -237,25 +237,27 @@ function complete(current,patch,estimateRest){
  return {next,assumed}
 }
 function assumptionText(){
- return assumptions.length?'Sample assumptions · '+assumptions.map(k=>fields[k][0]+' '+r[k].toLocaleString('en-IN')).join(' · ')+'. Change these in chat.':''
+ return assumptions.length?'Sample assumptions / planning assumptions · '+assumptions.map(k=>fields[k][0]+' '+r[k].toLocaleString('en-IN')).join(' · ')+'. Review or change these in chat.':''
 }
 async function send(inChat){
  const question=$(inChat?'#question':'#brief').value.trim()
  if(!question||busy)return
  const current=page?r:draft,pending=missing(current)
  const estimateRest=/^(?:please )?(?:estimate(?: the rest| it)?|use (?:defaults|estimates)|skip|not sure|i don.t know)[.!]?$/i.test(question)
- const payload={question,requirements:current,awaiting:pending,history:log.slice(-6).map(x=>({role:x.me?'user':'assistant',text:x.text.slice(0,1600)})),selected:page?a:null,costOrder:labels,alternatives:page?options(r).map(x=>[x.provider,x.tier,x.total]):[],currency:'INR'}
+ const payload={question,requirements:current,missingEstimateInputs:Object.keys(fields).filter(k=>current[k]===undefined),history:log.slice(-6).map(x=>({role:x.me?'user':'assistant',text:x.text.slice(0,1600)})),selected:page?a:null,costOrder:labels,alternatives:page?options(r).map(x=>[x.provider,x.tier,x.total]):[],currency:'INR'}
  log.push({text:question,me:true});busy=true
  if(!inChat)brief=''
  if(inChat)chat();else render()
- let patch={},answer='',fallback=''
+ let patch={},answer='',followUp='',fallback='',modelReady=null
  if(!estimateRest){
  try{
  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
  const result=await response.json()
  if(!response.ok)throw Error(result.error||'Gemini unavailable.')
  patch=clean(result.changes)
- answer=result.answer
+  answer=result.answer
+  followUp=typeof result.followUp==='string'?result.followUp.trim():''
+  modelReady=typeof result.ready==='boolean'?result.ready:null
  const inferred=localInput(question,pending)
  for(const [key,value] of Object.entries(inferred))if(!(key in patch)&&current[key]===undefined)patch[key]=value
  }catch(err){
@@ -264,10 +266,11 @@ async function send(inChat){
  answer=localHelp(question)||localInsight(question,patch)
  }
  }
- const {next,assumed}=complete(current,patch,estimateRest)
+ const {next,assumed}=complete(current,patch,estimateRest||modelReady===true)
  const needed=missing(next)
  const changed=Object.keys(patch).some(k=>current[k]!==patch[k])
- const ready=!needed&&(changed||estimateRest||!a)
+ const ready=modelReady===true&&!!next.type||modelReady===null&&!needed&&(changed||estimateRest||!a)
+ const responseText=[fallback,answer,followUp].filter(Boolean).join('\n')
  if(ready){
  r=draft=next;assumptions=assumed;a=recommend(r);page=1;mode=0;projectMessage=''
  notice=[fallback,answer,assumptionText()].filter(Boolean).join('\n')
@@ -275,7 +278,9 @@ async function send(inChat){
  $('dialog').close()
  }else{
  if(!page){draft=next;assumptions=assumed}
- log.push({text:[fallback,answer,needed?prompts[needed]:!answer?'Try “Change my budget to ₹20,000” or ask Gemini about your plan.':''].filter(Boolean).join('\n')})
+  const localQuestion=(modelReady===null||modelReady===true&&!next.type)&&needed?prompts[needed]:''
+  const noFollowUp=(modelReady===false||modelReady===true&&!next.type)&&!followUp?'I can continue with clearly labeled estimates if you reply “estimate”.':''
+  log.push({text:[responseText,localQuestion,noFollowUp,!answer&&!followUp&&!localQuestion?'Try “estimate” to continue with clearly labeled assumptions.':''].filter(Boolean).join('\n')})
  }
  busy=false
  if(ready){render();window.scrollTo(0,0)}
@@ -344,7 +349,61 @@ function update(){
  $('#delta').innerHTML='<div class="note">'+line('Current monthly',money(a.total))+line('Scenario monthly',money(x.total))+line('Yearly estimate',money(x.annual))+line(diff>0?'Increase / month':'Savings / month',money(Math.abs(diff)))+'<p>'+spec(x)+'</p>'+budget(x)+(x.servers<x.needed?'<p>Below modeled capacity. Try at least '+x.needed+' servers.</p>':'')+(manual?'<p>Manual sizing is for comparison only. Clear the checkbox to apply demand changes.</p>':'')+'</div>'
 }
 function report(){
- return card('Project requirements',line('Application type',r.type)+Object.entries(fields).map(([k,[label]])=>line(label,k==='budget'?money(r[k]):r[k].toLocaleString('en-IN'))).join(''))+card('All monthly estimates',options(r).map(x=>line(x.provider+' · '+x.tier,money(x.total))).join(''))+resources()+architecture()+savings()+growth()
+ return reportMarkup()
+}
+function reportTable(headers,rows){
+ return '<div class="report-table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x??'Not specified')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function reportMarkup(){
+ const created=new Date().toLocaleString('en-IN',{dateStyle:'long',timeStyle:'short'})
+ const budgetGap=r.budget-a.total
+ const assumptionRows=assumptions.map(k=>[fields[k][0],r[k].toLocaleString('en-IN')])
+ const resourceRows=[
+  ['Compute',a.servers?a.svc[0]: 'Static hosting',spec(a)],
+  ['Database',a.database?a.svc[1]+' · PostgreSQL': 'Not included',a.database?a.database+' sizing unit(s)':'No persistent relational database modeled'],
+  ['Object storage',a.svc[2],r.storage.toLocaleString('en-IN')+' GB'],
+  ['Outbound delivery',a.cdn?a.svc[3]+' · CDN':'Direct delivery',r.traffic.toLocaleString('en-IN')+' GB / month'],
+  ['Load balancing',a.servers>1?a.svc[8]:'Not included',a.servers>1?'Routes traffic across '+a.servers+' servers':'Single server or static hosting'],
+  ['Firewall',a.svc[6],'Web request filtering'],
+  ['Backups',a.svc[7],a.copies*100+'% of stored data reserved in this estimate'],
+  ['Shared cache',a.redis?a.svc[4]:'Not included',a.redis?'Enabled for frequent or shared requests':'Not modeled'],
+  ['Background queue',a.queue?a.svc[5]:'Not included',a.queue?'Enabled for asynchronous work':'Not modeled']
+ ]
+ const comparison=options(r).map(x=>[x.provider,x.tier,x.servers?String(x.servers):'Static',x.cpu?x.cpu+' vCPU / '+x.ram+' GB RAM':'—',x.database?String(x.database):'—',money(x.total),money(x.annual),x.t===a.t&&x.p===a.p?'Selected':''])
+ const comparisonCosts=options(r).flatMap(x=>labels.map((label,i)=>[x.provider,x.tier,label,money(x.costs[i])]).concat([ [x.provider,x.tier,'Monthly total',money(x.total)] ]))
+ const forecast=[0,6,12].map(m=>{
+  const future={...r}
+  for(const k of ['users','storage','traffic'])future[k]=Math.ceil(r[k]*(1+r.growth*m/1200))
+  const x=estimate(future,a.t,a.p)
+  return [m===0?'Current':'Month '+m,future.users.toLocaleString('en-IN'),future.storage.toLocaleString('en-IN')+' GB',future.traffic.toLocaleString('en-IN')+' GB',money(x.total)]
+ })
+ const cheapest=options(r).sort((x,y)=>x.total-y.total)[0]
+ const flow=[a.queue&&r.type==='Data analytics'?'Data producers · HTTPS':'Users · HTTPS',a.svc[6]+' · Web firewall']
+ if(a.cdn)flow.push(a.svc[3]+' · CDN')
+ if(a.servers>1)flow.push(a.svc[8]+' · Load balancer')
+ if(a.queue&&r.type==='Data analytics')flow.push(a.svc[5]+' · Job queue')
+ if(a.servers)flow.push(spec(a))
+ const branch=[a.svc[2]+' · '+r.storage+' GB']
+ if(a.database)branch.push(a.svc[1]+' · PostgreSQL')
+ if(a.queue&&r.type!=='Data analytics')branch.push(a.svc[5]+' · Background jobs')
+ if(a.redis)branch.push(a.svc[4]+' · Cache')
+ const conversation=log.length?log.map(x=>'<li><b>'+(x.me?'You':'CloudPilot')+':</b> '+esc(x.text).replaceAll('\n','<br>')+'</li>').join(''):'<li>No project conversation was recorded.</li>'
+ return '<article class="report-document">'+
+  '<header class="report-cover"><div class="report-brand">CLOUDPILOT · CLOUD PLANNING</div><h1>Project Architecture &amp; Cost Report</h1><p class="report-project-name">'+esc(r.name)+'</p><p>'+esc(r.type)+' · Prepared '+esc(created)+'</p><div class="report-summary"><span>Recommended option</span><b>'+esc(a.provider+' · '+a.tier)+'</b><strong>'+esc(money(a.total))+' / month</strong><span>'+esc(money(a.annual))+' estimated per year</span></div></header>'+
+  '<section><h2>Executive summary</h2><p>CloudPilot recommends '+esc(a.provider+' '+a.tier)+' for this '+esc(r.type.toLowerCase())+'. The modeled monthly estimate is '+esc(money(a.total))+' against a budget of '+esc(money(r.budget))+'. '+esc(budgetGap>=0?'The estimate is within budget by '+money(budgetGap)+'.':'The estimate is over budget by '+money(-budgetGap)+'.')+'</p>'+(notice?'<p><b>Planning note:</b> '+esc(notice).replaceAll('\n','<br>')+'</p>':'')+'<p class="report-caveat">Illustrative INR classroom estimates. These are not live provider quotes or deployment guarantees.</p></section>'+
+  '<section><h2>Project requirements</h2>'+reportTable(['Input','Value'],[
+   ['Application type',r.type],['Daily active users',r.users.toLocaleString('en-IN')],['Stored data',r.storage.toLocaleString('en-IN')+' GB'],['Monthly outbound data',r.traffic.toLocaleString('en-IN')+' GB'],['Monthly budget',money(r.budget)],['Expected annual growth',r.growth+'%'],['Peak load multiplier',r.peak+'×'],['CDN requested',r.edge?'Yes':'No'],['Shared cache requested',r.shared?'Yes':'No'],['Background jobs requested',r.jobs?'Yes':'No']])+'</section>'+
+  '<section><h2>Recommended architecture</h2><p>'+esc(a.provider+' · '+a.tier)+' · '+esc(a.reason)+'</p><div class="report-flow">'+flow.map((v,i)=>'<span>'+esc(v)+'</span>'+(i<flow.length-1?'<b>↓</b>':'')).join('')+'<b>↓</b><div class="report-branches">'+branch.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div><b>↓</b><span>Encrypted backups · persistent data</span></div>'+reportTable(['Component','Mapped service','Estimated configuration'],resourceRows)+'<h3>Security and recovery guidance</h3><p>Require HTTPS, enable MFA for administrators and give each service only the permissions it needs. '+(a.database?'Keep PostgreSQL private and allow connections only from the application network.':'Restrict object storage access to the CDN where applicable.')+' Use encrypted backups and object versioning, evaluate provider backup coverage, and test restores. Validate retention and replication charges before deployment.</p></section>'+
+  '<section><h2>Selected cost breakdown</h2>'+reportTable(['Cost category','Monthly estimate'],labels.map((v,i)=>[v,money(a.costs[i])]).concat([['Total per month',money(a.total)],['Estimated annual total',money(a.annual)],['Monthly budget',money(r.budget)],['Budget status',budgetGap>=0?money(budgetGap)+' remaining':money(-budgetGap)+' over budget']]))+'</section>'+
+  '<section><h2>Provider and tier comparison</h2><p>All nine model combinations use the same project requirements.</p><h3>All monthly estimates</h3>'+reportTable(['Provider','Tier','Servers','Compute','DB units','Monthly INR','Annual INR','Plan'],comparison)+'<h3>Itemized costs for all combinations</h3>'+reportTable(['Provider','Tier','Cost category','Monthly INR'],comparisonCosts)+'</section>'+
+  '<section><h2>Growth forecast</h2><p>Forecast uses '+esc(r.growth+'% annual growth')+' for daily users, storage and outbound data. Annual totals use twelve flat months.</p>'+reportTable(['Horizon','Daily users','Storage','Outbound data / month','Estimated cost / month'],forecast)+'</section>'+
+  '<section><h2>Cost-saving alternatives</h2>'+reportTable(['Option','Illustrative effect'],[
+   ['Lowest priced configuration',cheapest.provider+' · '+cheapest.tier+' · '+money(cheapest.total)+' / month'+(cheapest.total<a.total?' · '+money(a.total-cheapest.total)+' below selected plan':'')],
+   ['Reduce outbound data by 20%',money(a.costs[3]*.2)+' possible monthly savings through compression'],
+   ['Archive 25% of stored data',money((a.costs[2]+a.costs[5])*.25)+' gross possible savings before archive and retrieval fees']])+'</section>'+
+  '<section><h2>Planning assumptions and limits</h2>'+(assumptionRows.length?reportTable(['Assumed input','Value'],assumptionRows):'<p>No sizing defaults were added by CloudPilot.</p>')+'<p>Taxes, support, region differences and specialist services are excluded. GPU training and inference, media transcoding, email delivery and other workload-specific services may need separate sizing. Validate provider rates and capacity with load tests.</p></section>'+
+  '<section><h2>Project conversation</h2><ol class="report-conversation">'+conversation+'</ol></section>'+
+  '<footer>CloudPilot · '+esc(r.name)+' · '+esc(created)+'</footer></article>'
 }
 function download(){
  const csv=['Provider,Tier,Servers,vCPU per server,RAM GB per server,Storage GB,Monthly outbound GB,Database units,'+labels.join(',')+',Monthly INR,Annual INR,Budget INR,Selected',...options(r).map(x=>[x.provider,x.tier,x.servers,x.cpu,x.ram,r.storage,r.traffic,x.database,...x.costs,x.total,x.annual,r.budget,x.t===a.t&&x.p===a.p?'Yes':'No'].join(','))].join('\r\n')
@@ -353,12 +412,17 @@ function download(){
 const caveat='<p>Illustrative INR prices for a classroom model. No live provider quotes. Taxes, support, region differences and specialist services are excluded. Validate capacity with load tests.</p>'
 function heading(){return '<small>'+pages[page].toUpperCase()+'</small><h1>'+esc(r.name)+'</h1><h3>'+a.provider+' · '+a.tier+' · '+money(a.total)+' / month · '+money(a.annual)+' / year</h3>'}
 function printReport(){
- $('#print').innerHTML=heading()+esc(assumptionText())+caveat+card('Selected monthly costs',labels.map((v,i)=>line(v,money(a.costs[i]))).join(''))+report();window.print()
+ $('#print').innerHTML=reportMarkup();window.print()
+}
+function downloadDoc(){
+ const css='.report-document{font:11pt Arial,sans-serif;color:#1f2937;line-height:1.5}.report-cover{padding:0 0 18pt;border-bottom:3pt solid #a47b4a}.report-brand{font-size:9pt;font-weight:bold;letter-spacing:2pt;color:#705331}.report-document h1{font-size:27pt;margin:16pt 0 4pt;color:#171717}.report-project-name{font-size:18pt;margin:0}.report-summary{margin-top:18pt;padding:12pt;background:#f4f1ec}.report-summary>*{display:block;margin:3pt 0}.report-summary strong{font-size:19pt;color:#705331}.report-document section{margin:20pt 0;page-break-inside:auto}.report-document h2{font-size:16pt;border-bottom:1pt solid #b7a48b;padding-bottom:5pt}.report-document h3{font-size:12pt;margin-top:16pt}.report-document table{width:100%;border-collapse:collapse;margin:9pt 0}.report-document th,.report-document td{border:1pt solid #d4d4d8;padding:6pt;text-align:left;vertical-align:top}.report-document th{background:#eee9e1}.report-document tr{page-break-inside:avoid}.report-caveat{padding:8pt;background:#f5f5f5;font-size:9pt}.report-flow{padding:10pt;text-align:center;background:#f7f6f4}.report-flow span{display:inline-block;padding:6pt;margin:3pt;border:1pt solid #cfc8bd}.report-flow>b{margin:4pt}.report-branches{margin:6pt}.report-conversation li{margin:0 0 7pt;page-break-inside:avoid}.report-document footer{margin-top:24pt;padding-top:8pt;border-top:1pt solid #d4d4d8;color:#666;font-size:9pt}'
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(r.name)+' - CloudPilot Report</title><style>'+css+'</style></head><body>'+reportMarkup()+'</body></html>'
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([html],{type:'application/msword;charset=utf-8'}));el.download='CloudPilot-'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.doc';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)
 }
 function render(){
  $('nav').innerHTML='<small>WORKSPACE</small>'+pages.map((v,i)=>'<button '+(i&&!a?'disabled':'')+' class="'+(i===page?'on':'')+'" onclick="go('+i+')">'+icon(i)+v+'</button>').join('')
  $('#trail').innerHTML='Workspace &nbsp; / &nbsp; <b>'+pages[page]+'</b>'
- $('article').innerHTML=page?heading()+'<div class="actions">'+btn(activeProjectId?'Save changes':'Save project','saveProject()','primary')+btn('Edit in chat','chat()')+btn('Guided form','mode=1;go(0)')+btn('Save as PDF','printReport()')+btn('Download CSV','download()')+(projectMessage?'<span class="save-status">✓ '+esc(projectMessage)+'</span>':'')+'</div>'+(page===1&&notice?'<div class="note">'+esc(notice)+'</div>':'')+caveat+[null,overview,architecture,simulate,report][page]()+btn(icon(5)+' Chat about this plan','chat()','primary ask'):setup()
+ $('article').innerHTML=page?heading()+'<div class="actions">'+btn(activeProjectId?'Save changes':'Save project','saveProject()','primary')+btn('Edit in chat','chat()')+btn('Guided form','mode=1;go(0)')+btn('Save as PDF','printReport()')+btn('Download Word (.doc)','downloadDoc()')+btn('Download CSV','download()')+(projectMessage?'<span class="save-status">✓ '+esc(projectMessage)+'</span>':'')+'</div>'+(page===1&&notice?'<div class="note">'+esc(notice)+'</div>':'')+caveat+[null,overview,architecture,simulate,report][page]()+btn(icon(5)+' Chat about this plan','chat()','primary ask'):setup()
  if($('#form'))tip()
  if(page===3){const f=$('#sim');f.oninput=update;f.onsubmit=e=>{e.preventDefault();if(!$('#manual')?.checked){notice='';projectMessage='';assumptions=assumptions.filter(k=>r[k]===scenario[k]);draft=r=scenario;a=estimate(r,a.t,a.p);go(1)}};update()}
  scrollLog()
