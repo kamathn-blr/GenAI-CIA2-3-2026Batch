@@ -1,0 +1,19 @@
+{
+  "name": "Slate — Split Fair. Settle Smart.",
+  "short_name": "Slate",
+  "description": "Group expense splitting, smart debt simplification, UPI QR settlements, and AI receipt scanning.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0E0E10",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .slate-card {
+    @apply rounded-xl border border-[#E5E5E2] bg-white shadow-card transition-colors dark:border-[#26262A] dark:bg-[#161618] dark:shadow-card-dark;
+  }
+
+  .slate-input {
+    @apply w-full rounded-lg border border-[#D8D8D4] bg-white px-3.5 py-2 text-sm text-[#111111] placeholder-neutral-400 transition-colors focus:border-[#111111] focus:outline-none focus:ring-2 focus:ring-black/5 dark:border-[#323237] dark:bg-[#111113] dark:text-[#F4F4F5] dark:placeholder-neutral-500 dark:focus:border-[#F4F4F5] dark:focus:ring-white/10;
+  }
+
+  .slate-label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400;
+  }
+
+  /* Editorial Ink primary button — crisp solid black in light, crisp off-white in dark */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2A2A2E] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#F4F4F5] dark:text-[#111111] dark:hover:bg-white dark:focus:ring-white/25;
+  }
+
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2A2A2E] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#F4F4F5] dark:text-[#111111] dark:hover:bg-white;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCDCD8] bg-white px-4 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-[#F5F5F3] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-black/5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2E2E33] dark:bg-[#1A1A1D] dark:text-[#E4E4E7] dark:hover:bg-[#232327];
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#B91C1C] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
