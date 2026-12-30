@@ -1,0 +1,10 @@
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.profiles to authenticated;
+grant select, insert, update, delete on table public.research_papers to authenticated;
+grant select, insert, update, delete on table public.document_chunks to authenticated;
+grant select, insert, update, delete on table public.conversations to authenticated;
+grant select, insert, update, delete on table public.conversation_papers to authenticated;
+grant select, insert, update, delete on table public.messages to authenticated;
+grant select, insert, update, delete on table public.paper_metadata to authenticated;
+grant select, insert, update, delete on table public.processing_jobs to authenticated;
+grant execute on function public.match_document_chunks(extensions.vector, uuid, uuid[], integer) to authenticated;

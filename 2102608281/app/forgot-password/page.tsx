@@ -1,0 +1,4 @@
+import { createClient } from "@/lib/supabase-server";
+import Link from "next/link";
+import { AuthFrame } from "@/components/auth-frame";
+export default function Forgot(){async function reset(form:FormData){"use server";const email=String(form.get("email")||"");const supabase=await createClient();await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000"}/reset-password`});}return <AuthFrame eyebrow="ACCOUNT RECOVERY" title="Reset your password" description="We will send a secure recovery link if that email has an account."><form action={reset} className="auth-form"><label>Email<input type="email" name="email" autoComplete="email" required /></label><button className="primary">Send recovery link</button></form><p className="auth-foot"><Link href="/login">Back to sign in</Link></p></AuthFrame>}

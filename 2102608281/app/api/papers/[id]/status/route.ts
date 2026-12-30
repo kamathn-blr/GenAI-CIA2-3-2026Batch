@@ -1,0 +1,2 @@
+import { NextResponse } from "next/server";import { requireUser } from "@/lib/supabase-server";import { errorResponse } from "@/lib/api";
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;try{const {supabase,user}=await requireUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const {data,error}=await supabase.from("research_papers").select("id,status,error_message,page_count").eq("id",id).single();if(error)throw error;return NextResponse.json({paper:data});}catch(e){return errorResponse(e);}}

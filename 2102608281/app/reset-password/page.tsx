@@ -1,0 +1,4 @@
+import { createClient } from "@/lib/supabase-server";
+import { redirect } from "next/navigation";
+import { AuthFrame } from "@/components/auth-frame";
+export default function Reset(){async function update(form:FormData){"use server";const password=String(form.get("password")||"");const supabase=await createClient();const {error}=await supabase.auth.updateUser({password});if(error)throw new Error(error.message);redirect("/dashboard");}return <AuthFrame eyebrow="ACCOUNT SECURITY" title="Choose a new password" description="Use at least eight characters to protect your account."><form action={update} className="auth-form"><label>New password<input type="password" name="password" autoComplete="new-password" minLength={8} required /></label><button className="primary">Update password</button></form></AuthFrame>}

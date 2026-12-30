@@ -1,0 +1,10 @@
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.profiles to service_role;
+grant select, insert, update, delete on table public.research_papers to service_role;
+grant select, insert, update, delete on table public.document_chunks to service_role;
+grant select, insert, update, delete on table public.conversations to service_role;
+grant select, insert, update, delete on table public.conversation_papers to service_role;
+grant select, insert, update, delete on table public.messages to service_role;
+grant select, insert, update, delete on table public.paper_metadata to service_role;
+grant select, insert, update, delete on table public.processing_jobs to service_role;
+grant execute on function public.match_document_chunks(extensions.vector, uuid, uuid[], integer) to service_role;
