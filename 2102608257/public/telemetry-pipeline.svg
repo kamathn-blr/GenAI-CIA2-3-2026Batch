@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 140" width="920" height="140" role="img" aria-label="WattWise 6-layer deterministic telemetry pipeline diagram">
+  <rect width="920" height="140" rx="12" fill="#08090B" />
+  <g stroke="#262932" stroke-width="1.5">
+    <line x1="150" y1="70" x2="178" y2="70" />
+    <line x1="300" y1="70" x2="328" y2="70" />
+    <line x1="450" y1="70" x2="478" y2="70" />
+    <line x1="600" y1="70" x2="628" y2="70" />
+    <line x1="750" y1="70" x2="778" y2="70" />
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">
+    <rect x="24" y="34" width="126" height="72" rx="8" fill="#101216" stroke="#262932" />
+    <text x="36" y="58" fill="#CDF22B" font-weight="700">L1 · INGEST</text>
+    <text x="36" y="78" fill="#FAF8F3">unpdf + Vision</text>
+    <text x="36" y="94" fill="#A8A59E" font-size="10">Private Bucket</text>
+
+    <rect x="178" y="34" width="122" height="72" rx="8" fill="#101216" stroke="#262932" />
+    <text x="190" y="58" fill="#CDF22B" font-weight="700">L2 · REVIEW</text>
+    <text x="190" y="78" fill="#FAF8F3">Human Gate</text>
+    <text x="190" y="94" fill="#A8A59E" font-size="10">Verified Only</text>
+
+    <rect x="328" y="34" width="122" height="72" rx="8" fill="#101216" stroke="#262932" />
+    <text x="340" y="58" fill="#CDF22B" font-weight="700">L3 · DAILY</text>
+    <text x="340" y="78" fill="#FAF8F3">kWh/day Norm</text>
+    <text x="340" y="94" fill="#A8A59E" font-size="10">Exact Currency</text>
+
+    <rect x="478" y="34" width="122" height="72" rx="8" fill="#101216" stroke="#262932" />
+    <text x="490" y="58" fill="#CDF22B" font-weight="700">L4 · ANOMALY</text>
+    <text x="490" y="78" fill="#FAF8F3">Rule Engine</text>
+    <text x="490" y="94" fill="#A8A59E" font-size="10">Auditable Diff</text>
+
+    <rect x="628" y="34" width="122" height="72" rx="8" fill="#101216" stroke="#262932" />
+    <text x="640" y="58" fill="#CDF22B" font-weight="700">L5 · TARIFF</text>
+    <text x="640" y="78" fill="#FAF8F3">Slab Forecast</text>
+    <text x="640" y="94" fill="#A8A59E" font-size="10">Decimal Safe</text>
+
+    <rect x="778" y="34" width="118" height="72" rx="8" fill="#101216" stroke="#CDF22B" stroke-opacity="0.6" />
+    <text x="790" y="58" fill="#CDF22B" font-weight="700">L6 · AI + API</text>
+    <text x="790" y="78" fill="#FAF8F3">Grounded Voice</text>
+    <text x="790" y="94" fill="#A8A59E" font-size="10">RLS + Bearer</text>
+  </g>
+</svg>
