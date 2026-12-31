@@ -1231,7 +1231,8 @@ input[type="checkbox"] {
     color: #7dd3fc !important;
   }
 
-  .xeno-scope .text-violet-600 {
+  .xeno-scope .text-violet-600,
+  .xeno-scope .text-violet-700 {
     color: #c4b5fd !important;
   }
 

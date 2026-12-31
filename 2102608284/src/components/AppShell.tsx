@@ -28,7 +28,7 @@ import {
   type GridIntensity,
   type SpectrumKey,
 } from "./CommandDeck";
-import { SystemDiagnostics } from "./SystemDiagnostics";
+import { ScrollProgressBeam, SystemDiagnostics } from "./SystemDiagnostics";
 import { ClerkAccountControl } from "./ClerkAccountControl";
 import { MizanLogo } from "./MizanLogo";
 import { PageTransition } from "./PageTransition";
@@ -470,11 +470,7 @@ export function AppShell({
         onToggleGridMode={handleToggleGridMode}
       />
 
-      <SystemDiagnostics
-        spectrum={spectrum}
-        gridMode={gridMode}
-        onToggleGridMode={handleToggleGridMode}
-      />
+      <ScrollProgressBeam />
 
       <a
         href="#main-content"
@@ -655,13 +651,19 @@ export function AppShell({
             <span className="font-mono text-[11px] tracking-wide">
               MIZAN AI // Dataset Profiling &amp; Automatic Data Dictionary Generator
             </span>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4">
               <Link href="/docs" className="hover:text-cyan-300 transition-colors">
                 API Docs
               </Link>
               <Link href="/about" className="hover:text-cyan-300 transition-colors">
                 About Project
               </Link>
+              <SystemDiagnostics
+                spectrum={spectrum}
+                gridMode={gridMode}
+                onToggleGridMode={handleToggleGridMode}
+                inline
+              />
             </div>
           </div>
         </footer>

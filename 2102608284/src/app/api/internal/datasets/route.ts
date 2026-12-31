@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { requireClerkSession } from "@/lib/auth/require-clerk";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { saveDatasetSchema } from "@/lib/validation/schemas";
 import type { DatasetProfile } from "@/lib/profiler/types";
 
 export async function GET() {
+  const session = await requireClerkSession();
+  if (!session.ok) return session.response;
+
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json(
@@ -36,6 +40,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const session = await requireClerkSession();
+  if (!session.ok) return session.response;
+
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json(

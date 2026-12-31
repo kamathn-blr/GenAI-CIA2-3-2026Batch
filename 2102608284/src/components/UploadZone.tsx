@@ -108,11 +108,8 @@ export function UploadZone({
         </label>
       </div>
 
-      {/* Drop zone */}
+      {/* Drop zone (outer container handles drag-and-drop; single semantic button handles keyboard/click cleanly) */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-label="Upload CSV dataset by dragging and dropping or pressing Enter to choose a file"
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -124,13 +121,7 @@ export function UploadZone({
           handleFile(e.dataTransfer.files[0]);
         }}
         onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        className={`xeno-card cursor-pointer rounded-3xl border-2 border-dashed p-10 sm:p-12 text-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
+        className={`xeno-card cursor-pointer rounded-3xl border-2 border-dashed p-10 sm:p-12 text-center transition-all duration-200 ${
           dragging
             ? "border-cyan-300 bg-cyan-500/15 shadow-[0_0_48px_rgba(34,211,238,0.28)] scale-[1.005]"
             : "border-cyan-400/30 bg-[#071123]/80 hover:border-cyan-300/70 hover:shadow-[0_0_38px_rgba(34,211,238,0.16)]"

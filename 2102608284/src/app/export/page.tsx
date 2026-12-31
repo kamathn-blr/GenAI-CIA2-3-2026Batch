@@ -172,6 +172,7 @@ export default function ExportReportsPage() {
     key: PreviewFormat;
     title: string;
     desc: string;
+    sizeLabel: string;
     cta: string;
     icon: React.ComponentType<{ className?: string }>;
     accentBg: string;
@@ -180,9 +181,8 @@ export default function ExportReportsPage() {
     {
       key: "profile_json",
       title: "1. Dataset Profile (JSON)",
-      desc: `Full stats, quality score, and warnings (${(
-        bundle.profile_json.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "Full stats, quality score, and warnings",
+      sizeLabel: `${(bundle.profile_json.content.length / 1024).toFixed(1)} KB`,
       cta: "Download JSON",
       icon: FileJson,
       accentBg: "bg-indigo-50",
@@ -191,9 +191,8 @@ export default function ExportReportsPage() {
     {
       key: "dict_csv",
       title: "2. Data Dictionary (CSV)",
-      desc: `Excel-ready UTF-8 CSV with BOM & escaping (${(
-        bundle.dict_csv.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "Excel-ready UTF-8 CSV with BOM & escaping",
+      sizeLabel: `${(bundle.dict_csv.content.length / 1024).toFixed(1)} KB`,
       cta: "Download CSV",
       icon: FileSpreadsheet,
       accentBg: "bg-emerald-50",
@@ -202,9 +201,8 @@ export default function ExportReportsPage() {
     {
       key: "dict_json",
       title: "3. Data Dictionary (JSON)",
-      desc: `Entries, ID flags, sources & observations (${(
-        bundle.dict_json.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "Entries, ID flags, sources & observations",
+      sizeLabel: `${(bundle.dict_json.content.length / 1024).toFixed(1)} KB`,
       cta: "Download JSON",
       icon: FileJson,
       accentBg: "bg-sky-50",
@@ -213,9 +211,8 @@ export default function ExportReportsPage() {
     {
       key: "report_md",
       title: "4. Profiling Report (MD)",
-      desc: `Readable report with summary, dictionary & AI (${(
-        bundle.report_md.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "Readable report with summary, dictionary & AI",
+      sizeLabel: `${(bundle.report_md.content.length / 1024).toFixed(1)} KB`,
       cta: "Download .md",
       icon: FileText,
       accentBg: "bg-slate-100",
@@ -224,20 +221,18 @@ export default function ExportReportsPage() {
     {
       key: "sql_ddl",
       title: "5. PostgreSQL Schema (.sql)",
-      desc: `CREATE TABLE with types, NOT NULL, PK & comments (${(
-        bundle.sql_ddl.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "CREATE TABLE with types, NOT NULL, PK & comments",
+      sizeLabel: `${(bundle.sql_ddl.content.length / 1024).toFixed(1)} KB`,
       cta: "Download .sql",
       icon: Database,
       accentBg: "bg-violet-50",
-      accentText: "text-violet-700",
+      accentText: "text-violet-300",
     },
     {
       key: "pandas_py",
       title: "6. Python pandas (.py)",
-      desc: `Typed pd.read_csv() + quality checks for Colab (${(
-        bundle.pandas_py.content.length / 1024
-      ).toFixed(1)} KB)`,
+      desc: "Typed pd.read_csv() + quality checks for Colab",
+      sizeLabel: `${(bundle.pandas_py.content.length / 1024).toFixed(1)} KB`,
       cta: "Download .py",
       icon: Code2,
       accentBg: "bg-amber-50",
@@ -270,7 +265,10 @@ export default function ExportReportsPage() {
                   {card.title}
                 </div>
                 <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                  {card.desc}
+                  {card.desc}{" "}
+                  <span className="whitespace-nowrap font-mono text-[11px] text-slate-400">
+                    ({card.sizeLabel})
+                  </span>
                 </p>
                 <div
                   className="mt-2 font-mono text-[10px] text-slate-400 truncate"

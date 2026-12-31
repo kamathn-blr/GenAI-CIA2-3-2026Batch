@@ -70,11 +70,13 @@ export default function AiInsightsPage() {
     );
   }
 
-  const piiColumns = dictionary.entries.filter(
-    (e) => e.piiSensitivity !== "none"
-  );
   const redactedColumns =
     redactedPayload?.columns.filter((c) => c.redactedForPrivacy) ?? [];
+  const redactedSet = new Set(redactedColumns.map((c) => c.name));
+  // Unify dictionary-flagged PII columns with privacy-redacted columns so KPI & heading count always match
+  const piiColumns = dictionary.entries.filter(
+    (e) => e.piiSensitivity !== "none" || redactedSet.has(e.columnName)
+  );
   const nullableColumns = dictionary.entries.filter((e) => e.nullable);
   const summary = dictionary.enrichmentSummary;
 
@@ -403,12 +405,14 @@ export default function AiInsightsPage() {
                 </div>
                 <span
                   className={`inline-flex self-start sm:self-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-                    col.piiSensitivity === "high"
+                    col.piiSensitivity === "high" || redactedSet.has(col.columnName)
                       ? "bg-red-50 text-red-700 border-red-200"
                       : "bg-amber-50 text-amber-700 border-amber-200"
                   }`}
                 >
-                  {col.piiSensitivity} sensitivity
+                  {col.piiSensitivity !== "none"
+                    ? `${col.piiSensitivity} sensitivity`
+                    : "Redacted before AI"}
                 </span>
               </div>
             ))}

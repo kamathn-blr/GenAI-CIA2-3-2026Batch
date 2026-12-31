@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireClerkSession } from "@/lib/auth/require-clerk";
+import { checkSlidingRateLimit } from "@/lib/auth/rate-limit";
 import { enrichRequestSchema } from "@/lib/validation/schemas";
 import {
   enrichDictionaryWithGemini,
@@ -8,6 +10,23 @@ import {
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
+  const session = await requireClerkSession();
+  if (!session.ok) return session.response;
+
+  const limit = checkSlidingRateLimit(`enrich:${session.userId}`, 12, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        error: "RATE_LIMIT_EXCEEDED",
+        message: `Too many AI enrichment requests. Please wait ${limit.retryAfterSec}s before retrying.`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSec) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

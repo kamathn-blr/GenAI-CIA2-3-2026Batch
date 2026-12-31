@@ -27,17 +27,64 @@ interface SystemDiagnosticsProps {
   spectrum: SpectrumKey;
   gridMode: GridIntensity;
   onToggleGridMode: () => void;
+  /** Render the diagnostics pill inline (inside footer) so it never overlaps page controls */
+  inline?: boolean;
+}
+
+/** Live Scroll-Depth Chromatic Progress Beam right beneath header. */
+export function ScrollProgressBeam() {
+  const pathname = usePathname();
+  const scrollBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateScroll = () => {
+      const bar = scrollBarRef.current;
+      if (!bar) return;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct =
+        docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      bar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    };
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateScroll);
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+    };
+  }, [pathname]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="no-print fixed left-0 lg:left-64 right-0 top-16 z-30 h-[2px] pointer-events-none bg-transparent"
+    >
+      <div
+        ref={scrollBarRef}
+        className="h-full w-full origin-left"
+        style={{
+          transform: "scaleX(0)",
+          background:
+            "linear-gradient(90deg, var(--xeno-a), var(--xeno-c), var(--xeno-b))",
+          boxShadow: "0 0 10px var(--xeno-a)",
+        }}
+      />
+    </div>
+  );
 }
 
 /**
- * Unobtrusive 2090 Engineering Diagnostics HUD & Scroll-Depth Laser Bar.
+ * Unobtrusive 2090 Engineering Diagnostics Console.
  * Reports 100% REAL live browser FPS (sparkline), real `/api/v1/health` HTTP
- * roundtrip latency, real dependency status, and route scroll depth.
+ * roundtrip latency, and real dependency status. Docked inline in the footer
+ * by default so it NEVER overlaps page buttons, dropdowns, or footer links.
  */
 export function SystemDiagnostics({
   spectrum,
   gridMode,
   onToggleGridMode,
+  inline = false,
 }: SystemDiagnosticsProps) {
   const pathname = usePathname();
   const { profile } = useDataset();
@@ -46,7 +93,6 @@ export function SystemDiagnostics({
   const [pinging, setPinging] = useState(false);
   const [health, setHealth] = useState<HealthProbe | null>(null);
   const sparkCanvasRef = useRef<HTMLCanvasElement>(null);
-  const scrollBarRef = useRef<HTMLDivElement>(null);
   const fpsHistoryRef = useRef<number[]>(Array(24).fill(60));
 
   const pingBackend = useCallback(async () => {
@@ -80,27 +126,7 @@ export function SystemDiagnostics({
     }
   }, []);
 
-  // Measure real browser scroll depth into thin progress bar beneath header
-  useEffect(() => {
-    const updateScroll = () => {
-      const bar = scrollBarRef.current;
-      if (!bar) return;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
-        docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-      bar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
-    };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll);
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-    };
-  }, [pathname]);
-
-  // Measure real FPS via requestAnimationFrame (updates state smoothly every 450ms)
+  // Initial non-blocking backend health check on mount (async fetch callback only)
   useEffect(() => {
     let rafId = 0;
     let frames = 0;
@@ -166,28 +192,19 @@ export function SystemDiagnostics({
   }, [pingBackend]);
 
   return (
-    <>
-      {/* Live Scroll-Depth Chromatic Progress Beam right beneath header */}
-      <div
-        aria-hidden="true"
-        className="no-print fixed left-0 lg:left-64 right-0 top-16 z-30 h-[2px] pointer-events-none bg-transparent"
-      >
+    <div
+      className={
+        inline
+          ? "no-print relative hidden sm:inline-flex flex-col items-end"
+          : "no-print fixed bottom-4 right-4 z-40 hidden sm:flex flex-col items-end gap-2"
+      }
+    >
+      {open && (
         <div
-          ref={scrollBarRef}
-          className="h-full w-full origin-left"
-          style={{
-            transform: "scaleX(0)",
-            background:
-              "linear-gradient(90deg, var(--xeno-a), var(--xeno-c), var(--xeno-b))",
-            boxShadow: "0 0 10px var(--xeno-a)",
-          }}
-        />
-      </div>
-
-      {/* Collapsible bottom-right Systems Diagnostic Pill / Drawer (hidden on tiny mobile screens to avoid overlapping cards) */}
-      <div className="no-print fixed bottom-4 right-4 z-40 hidden sm:flex flex-col items-end gap-2">
-        {open && (
-          <div className="w-[292px] rounded-2xl border border-[rgba(var(--xeno-a-rgb),0.4)] bg-[#040b18]/94 p-3.5 shadow-[0_0_40px_rgba(2,6,23,0.85),0_0_24px_rgba(var(--xeno-a-rgb),0.18)] backdrop-blur-2xl font-mono text-[10px] space-y-3">
+          className={`${
+            inline ? "absolute bottom-full right-0 mb-2.5 z-50" : ""
+          } w-[292px] rounded-2xl border border-[rgba(var(--xeno-a-rgb),0.4)] bg-[#040b18]/94 p-3.5 shadow-[0_0_40px_rgba(2,6,23,0.85),0_0_24px_rgba(var(--xeno-a-rgb),0.18)] backdrop-blur-2xl font-mono text-[10px] space-y-3`}
+        >
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="flex items-center gap-1.5 font-semibold tracking-widest text-[var(--xeno-a)]">
                 <Activity className="h-3.5 w-3.5" />
@@ -336,7 +353,6 @@ export function SystemDiagnostics({
           <span className="h-2.5 w-px bg-white/15" />
           <span className="text-[var(--xeno-b)]">SYS</span>
         </button>
-      </div>
-    </>
+    </div>
   );
 }

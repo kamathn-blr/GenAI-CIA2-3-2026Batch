@@ -43,12 +43,12 @@ const ENDPOINTS: EndpointDoc[] = [
     "submissionStatus": "pending_faculty_review",
     "externalAccessCheckpoint": "Structured API key auth/authz must be reviewed and verified with Supabase before enabling external submission access.",
     "dependencies": {
-      "gemini": "not_configured",
+      "gemini": "configured",
       "geminiModel": "gemini-3.5-flash-lite",
-      "supabase": "not_configured"
+      "supabase": "configured"
     }
   },
-  "meta": { "version": "1.0.0", "timestamp": "2026-12-20T08:30:02.610Z" }
+  "meta": { "version": "1.0.0", "timestamp": "2026-12-31T12:00:00.000Z" }
 }`,
   },
   {
@@ -360,14 +360,28 @@ export default function ApiDocsPage() {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
-              Base URL
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase text-slate-500">
+                Base URL
+              </div>
+              <div className="mt-1 font-mono font-semibold text-slate-900 whitespace-nowrap overflow-x-auto">
+                {origin}/api/v1
+              </div>
             </div>
-            <div className="mt-1 font-mono font-semibold text-slate-900 break-all">
-              {origin}/api/v1
-            </div>
+            <button
+              type="button"
+              onClick={() => copySnippet(`${origin}/api/v1`, -1)}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
+            >
+              {copiedIdx === -1 ? (
+                <Check className="h-3 w-3 text-emerald-600" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
+              {copiedIdx === -1 ? "Copied" : "Copy URL"}
+            </button>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
             <div className="text-[10px] font-semibold uppercase text-slate-500">

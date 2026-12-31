@@ -97,3 +97,20 @@ test("computeCorrelationMatrix calculates exact Pearson r = +1, -1, and handles 
   // x vs constant => null (zero variance)
   assert.equal(res.matrix[0][3].r, null);
 });
+
+test("checkSlidingRateLimit enforces per-key window limits and recovers after window elapses", async () => {
+  const { checkSlidingRateLimit, resetRateLimiterForTests } = await import(
+    "../src/lib/auth/rate-limit"
+  );
+  resetRateLimiterForTests();
+  const t0 = 1_000_000;
+  assert.equal(checkSlidingRateLimit("u1", 2, 60_000, t0).allowed, true);
+  assert.equal(checkSlidingRateLimit("u1", 2, 60_000, t0 + 1000).allowed, true);
+  const blocked = checkSlidingRateLimit("u1", 2, 60_000, t0 + 2000);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remaining, 0);
+  assert.ok(blocked.retryAfterSec >= 58);
+  // After window expires, requests are allowed again
+  assert.equal(checkSlidingRateLimit("u1", 2, 60_000, t0 + 61_000).allowed, true);
+  resetRateLimiterForTests();
+});
