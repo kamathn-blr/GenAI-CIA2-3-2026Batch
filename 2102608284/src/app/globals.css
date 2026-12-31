@@ -1,0 +1,1540 @@
+@import "tailwindcss";
+
+:root {
+  --background: #02050c;
+  --foreground: #e2e8f0;
+  /* Default AUTO multi-color prism spectrum */
+  --xeno-a: #22d3ee; /* cyan */
+  --xeno-b: #f472b6; /* hot magenta */
+  --xeno-c: #34d399; /* emerald */
+  --xeno-d: #a78bfa; /* electric violet */
+  --xeno-a-rgb: 34, 211, 238;
+  --xeno-b-rgb: 244, 114, 182;
+  --xeno-c-rgb: 52, 211, 153;
+}
+
+/* Live 2090 Chromatic Spectrum Themes */
+html[data-spectrum="matrix"] {
+  --xeno-a: #22c55e;
+  --xeno-b: #10b981;
+  --xeno-c: #a3e635;
+  --xeno-d: #22d3ee;
+  --xeno-a-rgb: 34, 197, 94;
+  --xeno-b-rgb: 16, 185, 129;
+  --xeno-c-rgb: 163, 230, 53;
+}
+
+html[data-spectrum="crimson"] {
+  --xeno-a: #fb7185;
+  --xeno-b: #f43f5e;
+  --xeno-c: #fbbf24;
+  --xeno-d: #e879f9;
+  --xeno-a-rgb: 251, 113, 133;
+  --xeno-b-rgb: 244, 63, 94;
+  --xeno-c-rgb: 251, 191, 36;
+}
+
+html[data-spectrum="solar"] {
+  --xeno-a: #fbbf24;
+  --xeno-b: #f97316;
+  --xeno-c: #22d3ee;
+  --xeno-d: #a78bfa;
+  --xeno-a-rgb: 251, 191, 36;
+  --xeno-b-rgb: 249, 115, 22;
+  --xeno-c-rgb: 34, 211, 238;
+}
+
+html[data-spectrum="ultra"] {
+  --xeno-a: #a78bfa;
+  --xeno-b: #38bdf8;
+  --xeno-c: #f472b6;
+  --xeno-d: #34d399;
+  --xeno-a-rgb: 167, 139, 250;
+  --xeno-b-rgb: 56, 189, 248;
+  --xeno-c-rgb: 244, 114, 182;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% -5%, rgba(var(--xeno-a-rgb), 0.16), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 88% 5%, rgba(var(--xeno-b-rgb), 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 50% 105%, rgba(var(--xeno-c-rgb), 0.12), transparent 60%);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-image 380ms ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom 2090 chromatic text selection */
+::selection {
+  background-color: rgba(var(--xeno-a-rgb), 0.34);
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(var(--xeno-b-rgb), 0.65);
+}
+
+/* Faint global blueprint coordinate matrix */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(var(--xeno-a-rgb), 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--xeno-b-rgb), 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Movie-hacker multi-color hover-revealed tactical grid around mouse cursor */
+.xeno-hover-grid {
+  background-image:
+    linear-gradient(to right, rgba(var(--xeno-a-rgb), 0.48) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--xeno-b-rgb), 0.44) 1px, transparent 1px),
+    linear-gradient(to right, rgba(var(--xeno-c-rgb), 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--xeno-a-rgb), 0.18) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  -webkit-mask-image: radial-gradient(
+    290px circle at var(--mx, -400px) var(--my, -400px),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 38%,
+    rgba(0, 0, 0, 0.18) 70%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    290px circle at var(--mx, -400px) var(--my, -400px),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 38%,
+    rgba(0, 0, 0, 0.18) 70%,
+    transparent 100%
+  );
+  transition: opacity 220ms ease;
+}
+
+html[data-grid="turbo"] .xeno-hover-grid {
+  opacity: 0.95 !important;
+  -webkit-mask-image: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 40%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.65) 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 40%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.65) 55%,
+    transparent 100%
+  );
+}
+
+.xeno-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 3px,
+    rgba(var(--xeno-a-rgb), 0.42) 4px
+  );
+}
+
+/* Chromatic spotlight following pointer */
+.xeno-spotlight {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(var(--xeno-a-rgb), 0.14),
+    rgba(var(--xeno-b-rgb), 0.08) 38%,
+    rgba(var(--xeno-c-rgb), 0.04) 58%,
+    transparent 76%
+  );
+  transition: opacity 0.25s ease;
+}
+
+/* Top edge chromatic pulse (hidden at rest so scrolling stays distraction-free) */
+#xeno-scan-edge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--xeno-a) 22%,
+    var(--xeno-b) 50%,
+    var(--xeno-c) 78%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  opacity: 0;
+  animation: xenoScanBar 6s linear infinite;
+  box-shadow: 0 0 12px rgba(var(--xeno-a-rgb), 0.55);
+  transition: opacity 240ms ease, height 200ms ease;
+}
+
+#xeno-scan-edge[data-pulse="active"] {
+  opacity: 1;
+  height: 3px;
+  animation-duration: 0.85s;
+  box-shadow:
+    0 0 18px rgba(var(--xeno-a-rgb), 0.9),
+    0 0 32px rgba(var(--xeno-b-rgb), 0.7);
+}
+
+.xeno-orbit-glow {
+  position: absolute;
+  top: -220px;
+  right: -180px;
+  width: 720px;
+  height: 720px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(var(--xeno-a-rgb), 0.14),
+    transparent,
+    rgba(var(--xeno-b-rgb), 0.15),
+    transparent,
+    rgba(var(--xeno-c-rgb), 0.12),
+    transparent
+  );
+  filter: blur(44px);
+  animation: xenoSpin 26s linear infinite;
+}
+
+@keyframes xenoPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.994);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.xeno-page-enter {
+  animation: xenoPageEnter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Organic drifting liquid-aurora fluid blobs behind glass UI */
+@keyframes xenoAuroraDriftA {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(14%, 10%, 0) scale(1.16);
+  }
+  66% {
+    transform: translate3d(-2%, 18%, 0) scale(0.94);
+  }
+}
+
+@keyframes xenoAuroraDriftB {
+  0%, 100% {
+    transform: translate3d(8%, 6%, 0) scale(1.05);
+  }
+  40% {
+    transform: translate3d(-12%, -8%, 0) scale(0.92);
+  }
+  75% {
+    transform: translate3d(4%, -14%, 0) scale(1.18);
+  }
+}
+
+.xeno-fluid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(92px);
+  opacity: 0.24;
+  will-change: transform;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.xeno-fluid-orb-a {
+  top: -12%;
+  left: -8%;
+  width: 52vw;
+  height: 52vw;
+  max-width: 680px;
+  max-height: 680px;
+  background: radial-gradient(circle, var(--xeno-a) 0%, transparent 68%);
+  animation: xenoAuroraDriftA 22s ease-in-out infinite;
+}
+
+.xeno-fluid-orb-b {
+  bottom: -16%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  max-width: 640px;
+  max-height: 640px;
+  background: radial-gradient(circle, var(--xeno-b) 0%, transparent 68%);
+  animation: xenoAuroraDriftB 26s ease-in-out infinite;
+}
+
+.xeno-fluid-orb-c {
+  top: 38%;
+  left: 34%;
+  width: 36vw;
+  height: 36vw;
+  max-width: 480px;
+  max-height: 480px;
+  opacity: 0.14;
+  background: radial-gradient(circle, var(--xeno-c) 0%, transparent 70%);
+  animation: xenoAuroraDriftA 30s ease-in-out infinite reverse;
+}
+
+@keyframes xenoSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes xenoSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes xenoScanSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes xenoScanBar {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes xenoPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(var(--xeno-a-rgb), 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(var(--xeno-a-rgb), 0);
+  }
+}
+
+@keyframes xenoGlitchFlash {
+  0% {
+    text-shadow: 0 0 0 transparent;
+  }
+  20% {
+    text-shadow: -2.5px 0 rgba(var(--xeno-a-rgb), 0.9), 2.5px 0 rgba(var(--xeno-b-rgb), 0.9);
+  }
+  40% {
+    text-shadow: 2px -1px rgba(var(--xeno-c-rgb), 0.9), -2px 1px rgba(var(--xeno-b-rgb), 0.85);
+  }
+  65% {
+    text-shadow: -1.5px 0 rgba(var(--xeno-b-rgb), 0.8), 1.5px 0 rgba(var(--xeno-a-rgb), 0.8);
+  }
+  100% {
+    text-shadow: 0 0 18px rgba(var(--xeno-a-rgb), 0.35);
+  }
+}
+
+@keyframes xenoBorderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.xeno-scan-bar {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--xeno-a-rgb), 0.25) 18%,
+    var(--xeno-a) 44%,
+    var(--xeno-b) 62%,
+    var(--xeno-c) 80%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: xenoScanBar 1.2s linear infinite;
+  box-shadow: 0 0 12px rgba(var(--xeno-a-rgb), 0.75);
+}
+
+.xeno-spin-slow {
+  animation: xenoSpin 24s linear infinite;
+}
+.xeno-spin-reverse {
+  animation: xenoSpinReverse 34s linear infinite;
+}
+
+.xeno-beacon {
+  animation: xenoPulseGlow 2.4s ease-in-out infinite;
+}
+
+.xeno-glitch-hover {
+  transition: text-shadow 220ms ease;
+}
+
+.xeno-glitch-hover:hover {
+  animation: xenoGlitchFlash 0.42s ease forwards;
+}
+
+/* ============================================================================
+   2090 Holographic Card with Hover-Revealed Multi-Color Internal Blueprint Grid
+   ============================================================================ */
+/* Fluid spring easing on holographic cards */
+.xeno-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 280ms ease;
+}
+
+/* Internal multi-color hover grid + prism glow masked tightly to cursor */
+.xeno-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background:
+    radial-gradient(
+      340px circle at var(--card-x, 50%) var(--card-y, 50%),
+      rgba(var(--xeno-a-rgb), 0.2),
+      rgba(var(--xeno-b-rgb), 0.12) 38%,
+      rgba(var(--xeno-c-rgb), 0.06) 58%,
+      transparent 76%
+    ),
+    linear-gradient(to right, rgba(var(--xeno-a-rgb), 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--xeno-b-rgb), 0.2) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px, 22px 22px;
+  -webkit-mask-image: radial-gradient(
+    260px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    260px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+  transition: opacity 240ms ease;
+  z-index: 0;
+}
+
+.xeno-card:hover::before {
+  opacity: 1;
+}
+
+/* 4-corner chromatic targeting L-brackets on hover */
+.xeno-card::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background:
+    linear-gradient(to right, var(--xeno-a) 16px, transparent 16px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, var(--xeno-a) 16px, transparent 16px) 0 0 / 2px 100% no-repeat,
+    linear-gradient(to left, var(--xeno-c) 16px, transparent 16px) 100% 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, var(--xeno-c) 16px, transparent 16px) 100% 0 / 2px 100% no-repeat,
+    linear-gradient(to right, var(--xeno-b) 16px, transparent 16px) 0 100% / 100% 2px no-repeat,
+    linear-gradient(to top, var(--xeno-b) 16px, transparent 16px) 0 100% / 2px 100% no-repeat,
+    linear-gradient(to left, var(--xeno-d) 16px, transparent 16px) 100% 100% / 100% 2px no-repeat,
+    linear-gradient(to top, var(--xeno-d) 16px, transparent 16px) 100% 100% / 2px 100% no-repeat;
+  transition: opacity 200ms ease;
+  z-index: 1;
+}
+
+.xeno-card:hover::after {
+  opacity: 0.95;
+}
+
+.xeno-card > :not(.absolute) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Tactile 3D holographic tilt for compact cards (driven via XenotechBackdrop pointer events) */
+.xeno-tilt {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--tilt-lift, 0px));
+  will-change: transform;
+}
+
+/* Plasma button adapting smoothly to active chromatic spectrum */
+.xeno-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    var(--xeno-a) 0%,
+    #4f46e5 48%,
+    var(--xeno-b) 100%
+  );
+  background-size: 160% 100%;
+  color: #ffffff;
+  box-shadow:
+    0 0 22px rgba(var(--xeno-a-rgb), 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition:
+    transform 180ms ease,
+    box-shadow 220ms ease,
+    filter 180ms ease,
+    background-position 360ms ease;
+}
+
+.xeno-btn-primary::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transform: translateX(-140%);
+}
+
+.xeno-btn-primary:hover {
+  transform: translateY(-1px);
+  background-position: 100% 0%;
+  box-shadow:
+    0 0 34px rgba(var(--xeno-a-rgb), 0.45),
+    0 0 16px rgba(var(--xeno-b-rgb), 0.4);
+  filter: brightness(1.08);
+}
+
+.xeno-btn-primary:hover::after {
+  animation: xenoScanSweep 0.78s ease forwards;
+}
+
+.xeno-btn-primary:active {
+  transform: scale(0.985);
+}
+
+/* Chromatic badge / HUD reactive glow */
+#xeno-hud[data-pulse="active"] {
+  border-color: rgba(var(--xeno-b-rgb), 0.78);
+  box-shadow:
+    0 0 22px rgba(var(--xeno-b-rgb), 0.38),
+    0 0 12px rgba(var(--xeno-a-rgb), 0.28);
+}
+
+#xeno-hud[data-pulse="active"] #xeno-signal-state {
+  color: var(--xeno-b);
+}
+
+/* Glowing inputs, bright readable typing & autofill protection across ALL pages
+   (Strictly excludes Clerk's hidden overlay `input[data-input-otp]` so OTP digits NEVER overlap!) */
+input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput),
+textarea,
+select {
+  color-scheme: dark;
+  caret-color: var(--xeno-a);
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+}
+
+input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput):-webkit-autofill,
+input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput):-webkit-autofill:hover,
+input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput):-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #061228 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: var(--xeno-a) !important;
+  border-color: rgba(var(--xeno-a-rgb), 0.55) !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput):focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  border-color: rgba(var(--xeno-a-rgb), 0.95) !important;
+  box-shadow:
+    0 0 0 2px rgba(var(--xeno-a-rgb), 0.25),
+    0 0 24px rgba(var(--xeno-b-rgb), 0.22) !important;
+}
+
+/* Force vivid dark native dropdown options on Windows Chrome/Edge */
+select option {
+  background-color: #071429 !important;
+  color: #f8fafc !important;
+}
+
+/* Keep Clerk normal inputs crisp and high-contrast */
+.clerk-xeno-frame input:not([type="checkbox"]):not([data-input-otp]):not(.cl-otpCodeFieldInput) {
+  color: #f8fafc !important;
+  background-color: #030916 !important;
+  caret-color: #22d3ee !important;
+}
+.clerk-xeno-frame label {
+  color: #cffafe !important;
+}
+.clerk-xeno-frame ::placeholder {
+  color: #94a3b8 !important;
+}
+/* Seamless single frosted glass-card surface around Clerk Sign-In / Sign-Up / OTP */
+.clerk-xeno-frame .cl-cardBox,
+.clerk-xeno-frame .cl-card,
+.clerk-xeno-frame .cl-footer,
+.clerk-xeno-frame .cl-footerAction {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Clerk OTP Fix — prevents digits from stacking/overlapping in BOTH Clerk OTP layouts:
+   1) `input-otp` overlay mode: keep real input invisible so the 6 visual slots shine cleanly
+   2) Multi-input flex mode: keep all 6 boxes evenly spaced in a single crisp row */
+.clerk-xeno-frame input[data-input-otp],
+input[data-input-otp] {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  caret-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.clerk-xeno-frame .cl-otpCodeFieldInputs {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.625rem !important;
+}
+
+.clerk-xeno-frame input.cl-otpCodeFieldInput:not([data-input-otp]) {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  background-color: #030916 !important;
+  border: 1px solid rgba(34, 211, 238, 0.5) !important;
+  border-radius: 0.65rem !important;
+  caret-color: #22d3ee !important;
+  transform: none !important;
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease !important;
+}
+
+/* Style ONLY real slot nodes (never `.cl-otpCodeFieldInputs > div`, which can hit
+   Clerk's invisible `input-otp` overlay wrapper!) and never apply `transform` to
+   OTP boxes so digits stay locked in place with zero jumping or misalignment. */
+.clerk-xeno-frame [data-input-otp-slot] {
+  background-color: rgba(3, 9, 22, 0.92) !important;
+  color: #f8fafc !important;
+  border-color: rgba(34, 211, 238, 0.48) !important;
+  transform: none !important;
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease !important;
+}
+
+.clerk-xeno-frame [data-input-otp-slot][data-active="true"],
+.clerk-xeno-frame input.cl-otpCodeFieldInput:not([data-input-otp]):focus {
+  transform: none !important;
+  background-color: rgba(8, 28, 56, 0.96) !important;
+  border-color: rgba(34, 211, 238, 0.95) !important;
+  box-shadow:
+    0 0 0 2px rgba(34, 211, 238, 0.3),
+    0 0 20px rgba(34, 211, 238, 0.34) !important;
+}
+
+/* Reusable frosted glass-card with smooth y:-5 hover lift (matching motion.div whileHover) */
+.glass-card {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(
+    145deg,
+    rgba(7, 18, 38, 0.88) 0%,
+    rgba(9, 22, 46, 0.78) 55%,
+    rgba(19, 14, 48, 0.82) 100%
+  );
+  border: 1px solid rgba(var(--xeno-a-rgb), 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 44px rgba(2, 6, 23, 0.65),
+    0 0 38px rgba(var(--xeno-a-rgb), 0.12);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 320ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .glass-card:hover {
+    transform: translate3d(0, -5px, 0);
+    border-color: rgba(var(--xeno-a-rgb), 0.62);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 22px 54px rgba(2, 6, 23, 0.78),
+      0 0 46px rgba(var(--xeno-a-rgb), 0.24);
+  }
+}
+
+.glass-card:focus-within {
+  border-color: rgba(var(--xeno-a-rgb), 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 50px rgba(2, 6, 23, 0.75),
+    0 0 48px rgba(var(--xeno-a-rgb), 0.26);
+}
+
+/* Keep interactive auth/OTP forms stationary so digits & buttons never shift on hover */
+.glass-card--stable,
+.glass-card--stable:hover {
+  transform: none !important;
+  will-change: auto;
+}
+
+/* =====================================================================
+   Glassy OTP V15 — Liquid Glass Morphing Constellation Verification Card
+   ===================================================================== */
+.glassy-otp-card {
+  overflow: visible;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(10, 22, 46, 0.72) 38%,
+    rgba(14, 18, 48, 0.82) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px rgba(2, 6, 23, 0.72),
+    0 0 60px rgba(var(--xeno-a-rgb), 0.14);
+  backdrop-filter: blur(28px) saturate(135%);
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  transition: border-color 400ms ease, box-shadow 500ms ease;
+}
+
+.glassy-otp-card--connecting {
+  border-color: rgba(52, 211, 153, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.35),
+    0 24px 68px rgba(2, 6, 23, 0.75),
+    0 0 68px rgba(52, 211, 153, 0.22);
+}
+
+.glassy-otp-card--verified {
+  border-color: rgba(52, 211, 153, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.42),
+    0 24px 70px rgba(2, 6, 23, 0.78),
+    0 0 76px rgba(52, 211, 153, 0.28);
+}
+
+.glassy-input {
+  background-color: rgba(2, 8, 22, 0.68) !important;
+  border: 1px solid rgba(34, 211, 238, 0.28) !important;
+  color: #f8fafc !important;
+  caret-color: #22d3ee !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+}
+
+.glassy-input:focus {
+  border-color: rgba(34, 211, 238, 0.9) !important;
+  box-shadow:
+    0 0 0 2px rgba(34, 211, 238, 0.25),
+    0 0 22px rgba(34, 211, 238, 0.28) !important;
+}
+
+/* Liquid-glass primary CTA (replaces invisible white-on-white button!) */
+.glassy-cta-primary {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #06b6d4 0%, #4f46e5 52%, #7c3aed 100%);
+  border: 1px solid rgba(165, 243, 252, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 10px 30px rgba(34, 211, 238, 0.26),
+    0 0 24px rgba(124, 58, 237, 0.22);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    box-shadow 260ms ease;
+}
+
+.glassy-cta-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glassy-cta-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 14px 36px rgba(34, 211, 238, 0.38),
+    0 0 32px rgba(124, 58, 237, 0.32);
+}
+
+.glassy-cta-primary:hover:not(:disabled)::after {
+  transform: translateX(140%);
+}
+
+.glassy-cta-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.glassy-cta-emerald {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #10b981 0%, #34d399 55%, #14b8a6 100%);
+  border: 1px solid rgba(167, 243, 208, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 12px 32px rgba(16, 185, 129, 0.45);
+}
+
+.glassy-otp-hidden-input {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 20 !important;
+  opacity: 0 !important;
+  background: transparent !important;
+  color: transparent !important;
+  caret-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  cursor: text !important;
+}
+
+.glassy-otp-tile {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(10, 22, 46, 0.62) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 22px rgba(2, 6, 23, 0.45);
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    border-color 260ms ease,
+    background 320ms ease,
+    box-shadow 320ms ease;
+  will-change: transform, opacity;
+}
+
+.glassy-otp-tile--filled {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(15, 34, 68, 0.72) 100%
+  );
+}
+
+.glassy-otp-tile--active {
+  border-color: rgba(103, 232, 249, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 0 0 2px rgba(34, 211, 238, 0.28),
+    0 0 22px rgba(34, 211, 238, 0.35);
+}
+
+.glassy-otp-tile--error {
+  border-color: rgba(251, 113, 133, 0.9);
+  background: rgba(136, 19, 55, 0.35);
+  box-shadow: 0 0 18px rgba(251, 113, 133, 0.32);
+}
+
+.glassy-otp-tile--emerald {
+  border-color: rgba(110, 231, 183, 0.95);
+  color: #ecfdf5;
+  background: linear-gradient(
+    160deg,
+    rgba(52, 211, 153, 0.38) 0%,
+    rgba(6, 78, 59, 0.72) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.48),
+    0 0 28px rgba(52, 211, 153, 0.48);
+}
+
+@keyframes glassyFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes glassyDigitPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glassyShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-8px, 0, 0); }
+  40% { transform: translate3d(8px, 0, 0); }
+  60% { transform: translate3d(-5px, 0, 0); }
+  80% { transform: translate3d(5px, 0, 0); }
+}
+
+@keyframes glassyBeamDraw {
+  from {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes glassyCheckBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glassyHeroCheck {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 90px, 0) scale(0.8);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes glassyRipple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes glassySpark {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(0.25);
+  }
+}
+
+.glassy-ripple {
+  animation: glassyRipple 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.glassy-spark {
+  animation: glassySpark 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.glassy-fade-in {
+  animation: glassyFadeIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glassy-digit-pop {
+  animation: glassyDigitPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glassy-shake {
+  animation: glassyShake 420ms ease both;
+}
+
+.glassy-beam-line {
+  animation: glassyBeamDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glassy-check-bloom {
+  animation: glassyCheckBloom 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.glassy-hero-check {
+  animation: glassyHeroCheck 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--xeno-a);
+}
+
+:focus-visible {
+  outline: 2px solid var(--xeno-a);
+  outline-offset: 2px;
+}
+
+/* SVG topology nodes show a custom concentric targeting halo instead of a boxy outline */
+.xeno-node-btn:focus,
+.xeno-node-btn:focus-visible {
+  outline: none !important;
+}
+
+/* ============================================================================
+   Unified Obsidian Xenotech surface harmonization across ALL 10 app pages
+   (Scoped to @media screen so Print / Save-to-PDF stays crisp white paper!)
+   ============================================================================ */
+@media screen {
+  .xeno-scope .bg-white,
+  .xeno-scope .bg-white\/95,
+  .xeno-scope .bg-white\/90,
+  .xeno-scope .bg-white\/85,
+  .xeno-scope .bg-white\/80 {
+    background-color: rgba(6, 13, 28, 0.76) !important;
+    backdrop-filter: blur(16px);
+  }
+
+  .xeno-scope .bg-slate-50,
+  .xeno-scope .bg-slate-50\/80,
+  .xeno-scope .bg-slate-50\/70,
+  .xeno-scope .bg-slate-50\/60,
+  .xeno-scope .bg-slate-50\/50,
+  .xeno-scope .bg-slate-50\/40 {
+    background-color: rgba(9, 19, 38, 0.64) !important;
+  }
+
+  .xeno-scope .bg-slate-100,
+  .xeno-scope .bg-slate-100\/80 {
+    background-color: rgba(14, 28, 54, 0.78) !important;
+  }
+
+  .xeno-scope .bg-indigo-50,
+  .xeno-scope .bg-indigo-50\/70,
+  .xeno-scope .bg-indigo-50\/60,
+  .xeno-scope .bg-indigo-50\/50,
+  .xeno-scope .bg-indigo-50\/40,
+  .xeno-scope .bg-indigo-50\/30 {
+    background-color: rgba(var(--xeno-a-rgb), 0.1) !important;
+  }
+
+  .xeno-scope .bg-emerald-50,
+  .xeno-scope .bg-emerald-50\/40 {
+    background-color: rgba(16, 185, 129, 0.11) !important;
+  }
+
+  .xeno-scope .bg-amber-50,
+  .xeno-scope .bg-amber-50\/70 {
+    background-color: rgba(245, 158, 11, 0.11) !important;
+  }
+
+  .xeno-scope .bg-amber-100 {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+  }
+
+  .xeno-scope .bg-emerald-100 {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+  }
+
+  .xeno-scope .bg-red-100,
+  .xeno-scope .bg-rose-100 {
+    background-color: rgba(244, 63, 94, 0.2) !important;
+  }
+
+  .xeno-scope .bg-red-50,
+  .xeno-scope .bg-rose-50,
+  .xeno-scope .bg-rose-50\/30 {
+    background-color: rgba(244, 63, 94, 0.12) !important;
+  }
+
+  .xeno-scope .bg-pink-50 {
+    background-color: rgba(236, 72, 153, 0.14) !important;
+  }
+
+  .xeno-scope .bg-sky-50 {
+    background-color: rgba(56, 189, 248, 0.12) !important;
+  }
+
+  .xeno-scope .bg-violet-50 {
+    background-color: rgba(167, 139, 250, 0.14) !important;
+  }
+
+  .xeno-scope .bg-teal-50\/50 {
+    background-color: rgba(20, 184, 166, 0.11) !important;
+  }
+
+  .xeno-scope .bg-indigo-100 {
+    background-color: rgba(var(--xeno-a-rgb), 0.18) !important;
+  }
+
+  /* High-contrast luminous ink on obsidian glass */
+  .xeno-scope .text-slate-900,
+  .xeno-scope .text-slate-950 {
+    color: #f1f5f9 !important;
+  }
+
+  .xeno-scope .text-slate-800 {
+    color: #e2e8f0 !important;
+  }
+
+  .xeno-scope .text-slate-700 {
+    color: #cbd5e1 !important;
+  }
+
+  .xeno-scope .text-slate-600 {
+    color: #94a3b8 !important;
+  }
+
+  .xeno-scope .text-slate-500 {
+    color: #8ea4c4 !important;
+  }
+
+  .xeno-scope .text-slate-400 {
+    color: #7c93b5 !important;
+  }
+
+  .xeno-scope .text-indigo-950,
+  .xeno-scope .text-indigo-900,
+  .xeno-scope .text-indigo-800,
+  .xeno-scope .text-indigo-700,
+  .xeno-scope .text-indigo-600 {
+    color: var(--xeno-a) !important;
+  }
+
+  .xeno-scope .text-emerald-950,
+  .xeno-scope .text-emerald-900,
+  .xeno-scope .text-emerald-800,
+  .xeno-scope .text-emerald-700,
+  .xeno-scope .text-emerald-600 {
+    color: #6ee7b7 !important;
+  }
+
+  .xeno-scope .text-amber-950,
+  .xeno-scope .text-amber-900,
+  .xeno-scope .text-amber-800,
+  .xeno-scope .text-amber-700,
+  .xeno-scope .text-amber-600 {
+    color: #fcd34d !important;
+  }
+
+  .xeno-scope .text-red-800,
+  .xeno-scope .text-red-700,
+  .xeno-scope .text-red-600,
+  .xeno-scope .text-red-500,
+  .xeno-scope .text-rose-700,
+  .xeno-scope .text-rose-600,
+  .xeno-scope .text-rose-500 {
+    color: #fda4af !important;
+  }
+
+  .xeno-scope .text-indigo-500 {
+    color: var(--xeno-a) !important;
+  }
+
+  .xeno-scope .text-emerald-500 {
+    color: #34d399 !important;
+  }
+
+  .xeno-scope .text-amber-500 {
+    color: #fbbf24 !important;
+  }
+
+  .xeno-scope .text-pink-700 {
+    color: #f9a8d4 !important;
+  }
+
+  .xeno-scope .text-sky-700,
+  .xeno-scope .text-sky-600 {
+    color: #7dd3fc !important;
+  }
+
+  .xeno-scope .text-violet-600,
+  .xeno-scope .text-violet-700 {
+    color: #c4b5fd !important;
+  }
+
+  .xeno-scope .text-teal-950,
+  .xeno-scope .text-teal-900 {
+    color: #5eead4 !important;
+  }
+
+  /* Keep button labels bright white */
+  .xeno-scope .bg-indigo-600,
+  .xeno-scope .bg-emerald-700,
+  .xeno-scope .bg-slate-900 {
+    color: #f8fafc !important;
+  }
+
+  .xeno-scope .bg-indigo-600 {
+    background: linear-gradient(120deg, var(--xeno-a) 0%, #4f46e5 52%, var(--xeno-b) 100%) !important;
+    box-shadow: 0 0 20px rgba(var(--xeno-a-rgb), 0.25);
+  }
+
+  .xeno-scope .bg-indigo-600:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 28px rgba(var(--xeno-b-rgb), 0.38);
+  }
+
+  /* Crisp glowing xenotech hairline borders */
+  .xeno-scope .border-slate-200,
+  .xeno-scope .border-slate-200\/90,
+  .xeno-scope .border-slate-200\/80,
+  .xeno-scope .border-slate-300,
+  .xeno-scope .border-slate-100 {
+    border-color: rgba(var(--xeno-a-rgb), 0.18) !important;
+  }
+
+  .xeno-scope .border-indigo-200,
+  .xeno-scope .border-indigo-200\/80,
+  .xeno-scope .border-indigo-200\/70,
+  .xeno-scope .border-indigo-100,
+  .xeno-scope .border-indigo-300,
+  .xeno-scope .border-indigo-400 {
+    border-color: rgba(var(--xeno-a-rgb), 0.36) !important;
+  }
+
+  .xeno-scope .border-teal-100 {
+    border-color: rgba(45, 212, 191, 0.3) !important;
+  }
+
+  .xeno-scope .border-pink-200 {
+    border-color: rgba(244, 114, 182, 0.35) !important;
+  }
+
+  .xeno-scope .border-emerald-200,
+  .xeno-scope .border-emerald-300 {
+    border-color: rgba(52, 211, 153, 0.32) !important;
+  }
+
+  .xeno-scope .border-amber-200,
+  .xeno-scope .border-amber-300 {
+    border-color: rgba(251, 191, 36, 0.32) !important;
+  }
+
+  .xeno-scope .border-red-200 {
+    border-color: rgba(251, 113, 133, 0.35) !important;
+  }
+
+  .xeno-scope .divide-slate-100 > :not(:last-child),
+  .xeno-scope .divide-slate-200 > :not(:last-child) {
+    border-color: rgba(var(--xeno-a-rgb), 0.1) !important;
+  }
+
+  /* Opaque dark-glass sticky columns so scrolled cells never bleed through */
+  .xeno-scope .xeno-sticky-head {
+    background-color: #0b162a !important;
+  }
+
+  .xeno-scope .xeno-sticky-cell {
+    background-color: #081020 !important;
+  }
+
+  .xeno-scope tbody tr:hover .xeno-sticky-cell {
+    background-color: #0c1d36 !important;
+  }
+
+  /* Table hover & subtle row highlight */
+  .xeno-scope tbody tr:hover {
+    background-color: rgba(var(--xeno-a-rgb), 0.065) !important;
+  }
+
+  /* Hover lift & chromatic rim on buttons and cards */
+  .xeno-scope .hover\:bg-slate-50:hover,
+  .xeno-scope .hover\:bg-slate-100:hover,
+  .xeno-scope .hover\:bg-slate-100\/80:hover {
+    background-color: rgba(var(--xeno-a-rgb), 0.12) !important;
+  }
+
+  .xeno-scope .hover\:bg-red-100:hover {
+    background-color: rgba(244, 63, 94, 0.24) !important;
+  }
+
+  .xeno-scope .hover\:bg-emerald-100:hover,
+  .xeno-scope .hover\:bg-emerald-100\/50:hover,
+  .xeno-scope .hover\:bg-emerald-50:hover {
+    background-color: rgba(16, 185, 129, 0.22) !important;
+  }
+
+  .xeno-scope .hover\:bg-indigo-100:hover,
+  .xeno-scope .hover\:bg-indigo-50:hover {
+    background-color: rgba(var(--xeno-a-rgb), 0.22) !important;
+  }
+
+  .xeno-scope .hover\:bg-indigo-700:hover {
+    filter: brightness(1.12);
+  }
+
+  .xeno-scope .hover\:bg-emerald-800:hover {
+    background-color: #059669 !important;
+  }
+
+  .xeno-scope .hover\:bg-slate-800:hover,
+  .xeno-scope .hover\:bg-slate-600:hover {
+    background-color: rgba(30, 58, 95, 0.95) !important;
+  }
+
+  .xeno-scope .bg-slate-700\/80 {
+    background-color: rgba(15, 35, 66, 0.92) !important;
+  }
+
+  .xeno-scope .hover\:text-red-600:hover,
+  .xeno-scope .hover\:text-red-800:hover {
+    color: #fecdd3 !important;
+  }
+
+  .xeno-scope .hover\:border-red-200:hover {
+    border-color: rgba(251, 113, 133, 0.5) !important;
+  }
+
+  .xeno-scope .hover\:text-slate-900:hover {
+    color: #f8fafc !important;
+  }
+
+  .xeno-scope .hover\:text-indigo-800:hover,
+  .xeno-scope .hover\:text-indigo-600:hover {
+    color: #a5f3fc !important;
+  }
+
+  .xeno-scope .hover\:text-emerald-950:hover,
+  .xeno-scope .hover\:text-emerald-900:hover {
+    color: #a7f3d0 !important;
+  }
+
+  .xeno-scope .hover\:text-red-800:hover {
+    color: #fecdd3 !important;
+  }
+
+  .xeno-scope .hover\:border-indigo-300:hover,
+  .xeno-scope .hover\:border-slate-300:hover {
+    border-color: rgba(var(--xeno-a-rgb), 0.58) !important;
+    box-shadow:
+      0 0 24px rgba(var(--xeno-a-rgb), 0.18),
+      0 0 12px rgba(var(--xeno-b-rgb), 0.1) !important;
+  }
+
+  .xeno-scope .xeno-card:hover {
+    border-color: rgba(var(--xeno-a-rgb), 0.52) !important;
+    box-shadow:
+      0 0 32px rgba(var(--xeno-a-rgb), 0.16),
+      0 0 18px rgba(var(--xeno-b-rgb), 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* High-visibility colorful inline <code> pills & <pre> outputs */
+  .xeno-scope :not(pre) > code {
+    background-color: rgba(8, 30, 60, 0.9) !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(34, 211, 238, 0.34) !important;
+    border-radius: 0.375rem;
+    padding: 0.08rem 0.38rem;
+  }
+
+  /* High-contrast gold pills inside amber warning/checkpoint banners */
+  .xeno-scope :not(pre) > code.bg-amber-100,
+  .xeno-scope .bg-amber-50 :not(pre) > code,
+  .xeno-scope .bg-amber-50\/70 :not(pre) > code {
+    background-color: rgba(120, 53, 15, 0.65) !important;
+    color: #fef08a !important;
+    border: 1px solid rgba(251, 191, 36, 0.5) !important;
+  }
+
+  .xeno-scope pre {
+    background-color: #030916 !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(var(--xeno-a-rgb), 0.32) !important;
+  }
+
+  /* Bright high-contrast typed text & readable placeholders (excluding OTP overlay!) */
+  .xeno-scope input:not([type="checkbox"]):not([type="file"]):not([data-input-otp]):not(.cl-otpCodeFieldInput),
+  .xeno-scope textarea,
+  .xeno-scope select {
+    background-color: rgba(3, 9, 22, 0.95) !important;
+    color: #f8fafc !important;
+    border-color: rgba(var(--xeno-a-rgb), 0.38) !important;
+    caret-color: var(--xeno-a) !important;
+  }
+
+  .xeno-scope input::placeholder,
+  .xeno-scope textarea::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+  }
+
+  /* Recharts dark hover cursor & tooltips */
+  .xeno-scope .recharts-tooltip-cursor {
+    fill: rgba(var(--xeno-a-rgb), 0.09) !important;
+    stroke: rgba(var(--xeno-b-rgb), 0.35) !important;
+  }
+
+  /* Recharts axis/grid/legend polish inside dark glass */
+  .xeno-scope .recharts-cartesian-grid line {
+    stroke: rgba(var(--xeno-a-rgb), 0.13) !important;
+  }
+
+  .xeno-scope .recharts-cartesian-axis-tick-value,
+  .xeno-scope .recharts-label {
+    fill: #94a3b8 !important;
+  }
+
+  .xeno-scope .recharts-legend-item-text {
+    color: #cbd5e1 !important;
+  }
+
+  .xeno-scope .recharts-tooltip-label {
+    color: var(--xeno-a) !important;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+}
+
+/* Sleek alien scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(2, 5, 12, 0.72);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(var(--xeno-a-rgb), 0.4), rgba(var(--xeno-b-rgb), 0.4));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--xeno-a), var(--xeno-b));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xeno-orbit-glow,
+  .xeno-spin-slow,
+  .xeno-spin-reverse,
+  .xeno-beacon,
+  .xeno-scan-bar,
+  #xeno-scan-edge,
+  .xeno-page-enter,
+  .xeno-fluid-orb,
+  .glassy-fade-in,
+  .glassy-digit-pop,
+  .glassy-shake,
+  .glassy-beam-line,
+  .glassy-check-bloom,
+  .glassy-hero-check,
+  .glassy-ripple,
+  .glassy-spark,
+  .xeno-glitch-hover:hover {
+    animation: none !important;
+  }
+  .xeno-tilt,
+  .glass-card,
+  .glass-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    break-inside: avoid;
+  }
+  .glass-card.print-card {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-card.print-card p,
+  .glass-card.print-card h2 {
+    color: #0f172a !important;
+  }
+}
