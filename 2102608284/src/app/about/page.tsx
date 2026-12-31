@@ -10,6 +10,7 @@ import {
   Target,
 } from "lucide-react";
 import { MizanLogo } from "@/components/MizanLogo";
+import { SubmissionToolkit } from "@/components/SubmissionToolkit";
 
 export default function AboutProjectPage() {
   return (
@@ -103,6 +104,9 @@ export default function AboutProjectPage() {
           ))}
         </div>
       </section>
+
+      {/* Submission Toolkit: Guided Demo Launcher, Google Sheet Links & Handwritten Report Draft */}
+      <SubmissionToolkit />
 
       {/* Project Objectives */}
       <section className="xeno-card rounded-xl border border-slate-200 bg-white p-6 space-y-3">
