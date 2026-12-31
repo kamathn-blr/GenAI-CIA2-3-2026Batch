@@ -16,8 +16,13 @@ export default function AboutProjectPage() {
     <div className="space-y-6 max-w-4xl">
       {/* Title & Problem Statement */}
       <section className="xeno-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700">
-          University Generative AI Project
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700">
+            BTIN135 · CIA-2/3 Generative AI Project
+          </div>
+          <div className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-mono font-semibold text-emerald-700">
+            Mohd Husainul Haque · USN 2102608284
+          </div>
         </div>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Dataset Profiling and Automatic Data Dictionary Generator
@@ -54,12 +59,48 @@ export default function AboutProjectPage() {
             <em>mizan</em>) means <strong>scale, balance, or precision measure</strong>{" "}
             — and in Turkish finance/data work, a <strong>trial balance summary</strong>.{" "}
             <strong>Kamus</strong> (Arabic <span dir="rtl">قاموس</span>, Turkish{" "}
-            <em>kamus</em>) means <strong>dictionary / vast ocean</strong>. The emblem
-            unites the classic <strong>Rub el Hizb</strong> 8-pointed star (shared
-            across Arabic and Seljuk/Ottoman science) with a glowing balance beam
-            weighing raw CSV data (cyan) against structured dictionary metadata
-            (violet) on a diamond fulcrum of deterministic accuracy.
+            <em>kamus</em>) means <strong>dictionary / vast ocean</strong>. The app
+            mark forms a bold open-book <strong>&ldquo;M&rdquo;</strong>{" "}
+            (<em>Mizan / Kamus</em>) topped with a horizontal balance beam anchored
+            by an emerald diamond fulcrum — weighing a cyan data orb (raw CSV)
+            against a violet 4-point AI spark (Gemini enrichment).
           </p>
+        </div>
+      </section>
+
+      {/* Live CIA-2/3 Requirement Verification Matrix */}
+      <section className="xeno-card rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm font-semibold text-slate-900">
+            CIA-2/3 Rubric Quick-Jump (20 Marks)
+          </div>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            Faculty Review Ready
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          {[
+            { href: "/upload", num: "01", title: "CSV Upload & Profiling", detail: "Upload, validate & inspect" },
+            { href: "/profile", num: "02", title: "Stats, Charts & Correlation", detail: "Pearson r, topology & KPIs" },
+            { href: "/insights", num: "03", title: "Direct Gemini AI", detail: "Redacted @google/genai calls" },
+            { href: "/export", num: "04", title: "Clean CSV, SQL & Pandas", detail: "6 export formats + re-profiler" },
+            { href: "/api-keys", num: "05", title: "API Key Auth & Scopes", detail: "SHA-256 keys & rate limits" },
+            { href: "/docs", num: "06", title: "OpenAPI 3.1 Docs", detail: "Live REST sandbox & specs" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 hover:border-indigo-300 transition-colors"
+            >
+              <span className="font-mono text-[10px] font-bold text-indigo-600 pt-0.5">
+                {item.num}
+              </span>
+              <div className="min-w-0">
+                <div className="font-semibold text-slate-900">{item.title}</div>
+                <div className="text-[11px] text-slate-500">{item.detail}</div>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 

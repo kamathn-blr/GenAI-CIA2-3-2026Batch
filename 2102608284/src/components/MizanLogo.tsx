@@ -11,21 +11,24 @@ interface MizanLogoProps {
 }
 
 /**
- * Mizan AI emblem:
- * Combines the classic Arabic/Turkish 8-pointed star (Rub el Hizb / Seljuk star)
- * with a precision balance scale (Mizan — ميزان) weighing data and metadata nodes.
+ * Mizan AI emblem (post-grade geometric app icon):
+ * - Bold architectural "M" formed like the open pages of a Kamus (dictionary)
+ * - Horizontal Mizan (balance) beam anchored on an emerald diamond fulcrum
+ * - Left cyan data sphere (raw CSV) balanced with a right violet 4-point AI star (Gemini)
+ * Crisp and unmistakably legible from 16px favicon up to showcase scale.
  */
 export function MizanLogo({ size = 28, className = "", title }: MizanLogoProps) {
   const uid = useId().replace(/:/g, "");
-  const gradStar = `mizan-star-${uid}`;
-  const gradScale = `mizan-scale-${uid}`;
-  const gradFill = `mizan-fill-${uid}`;
+  const gradRibbon = `mizan-ribbon-${uid}`;
+  const gradBeam = `mizan-beam-${uid}`;
+  const gradFulcrum = `mizan-fulcrum-${uid}`;
+  const gradGlow = `mizan-glow-${uid}`;
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
@@ -36,126 +39,96 @@ export function MizanLogo({ size = 28, className = "", title }: MizanLogoProps) 
       {title && <title>{title}</title>}
       <defs>
         <linearGradient
-          id={gradStar}
-          x1="4"
-          y1="4"
-          x2="36"
-          y2="36"
+          id={gradRibbon}
+          x1="6"
+          y1="38"
+          x2="42"
+          y2="14"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#22d3ee" />
-          <stop offset="50%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#a78bfa" />
+          <stop offset="0%" stopColor="#06b6d4" />
+          <stop offset="50%" stopColor="#4f46e5" />
+          <stop offset="100%" stopColor="#a855f7" />
         </linearGradient>
         <linearGradient
-          id={gradScale}
+          id={gradBeam}
           x1="10"
-          y1="14"
-          x2="30"
-          y2="27"
+          y1="20"
+          x2="38"
+          y2="20"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#67e8f9" />
           <stop offset="50%" stopColor="#f8fafc" />
-          <stop offset="100%" stopColor="#c4b5fd" />
+          <stop offset="100%" stopColor="#d8b4fe" />
         </linearGradient>
-        <radialGradient id={gradFill} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#6366f1" stopOpacity="0.03" />
+        <linearGradient
+          id={gradFulcrum}
+          x1="20"
+          y1="15"
+          x2="28"
+          y2="27"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#6ee7b7" />
+          <stop offset="100%" stopColor="#14b8a6" />
+        </linearGradient>
+        <radialGradient id={gradGlow} cx="50%" cy="46%" r="48%">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#6366f1" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Rub el Hizb — two overlapping rotated squares (Arabic / Seljuk / Ottoman 8-point star) */}
-      <rect
-        x="9.5"
-        y="9.5"
-        width="21"
-        height="21"
-        rx="2.6"
-        fill={`url(#${gradFill})`}
-        stroke={`url(#${gradStar})`}
-        strokeWidth="1.5"
-      />
-      <rect
-        x="9.5"
-        y="9.5"
-        width="21"
-        height="21"
-        rx="2.6"
-        transform="rotate(45 20 20)"
-        fill={`url(#${gradFill})`}
-        stroke={`url(#${gradStar})`}
-        strokeWidth="1.5"
+      {/* Soft internal ambient aura */}
+      <circle cx="24" cy="24" r="20" fill={`url(#${gradGlow})`} />
+
+      {/* Bold geometric "M" / Open Kamus Dictionary Ribbon */}
+      <path
+        d="M8.5 34.5V19.5C8.5 17.5 10.6 16.4 12.2 17.5L24 26L35.8 17.5C37.4 16.4 39.5 17.5 39.5 19.5V34.5C39.5 36.1 38.2 37.4 36.6 37.4H33.8C32.4 37.4 31.3 36.3 31.3 34.9V26.2L25.4 30.6C24.6 31.2 23.4 31.2 22.6 30.6L16.7 26.2V34.9C16.7 36.3 15.6 37.4 14.2 37.4H11.4C9.8 37.4 8.5 36.1 8.5 34.5Z"
+        fill={`url(#${gradRibbon})`}
       />
 
-      {/* Central vertical axis & base pedestal */}
-      <line
-        x1="20"
-        y1="11.8"
-        x2="20"
-        y2="27.2"
-        stroke={`url(#${gradScale})`}
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
-      <line
-        x1="16.5"
-        y1="27.6"
-        x2="23.5"
-        y2="27.6"
-        stroke="#94a3b8"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {/* Precision balance beam (Mizan) */}
-      <line
-        x1="12"
-        y1="17.2"
-        x2="28"
-        y2="17.2"
-        stroke={`url(#${gradScale})`}
-        strokeWidth="1.85"
-        strokeLinecap="round"
-      />
-
-      {/* Left pan (CSV Dataset) */}
+      {/* Precision subtle inner ridge highlight along open pages */}
       <path
-        d="M12.6 17.5L10.3 22.1M12.6 17.5L14.9 22.1"
-        stroke="#67e8f9"
-        strokeWidth="1.05"
-        strokeLinecap="round"
-      />
-      <path
-        d="M9.8 22.1C10.5 23.9 14.7 23.9 15.4 22.1"
-        stroke="#22d3ee"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="12.6" cy="21.1" r="1.35" fill="#22d3ee" />
-
-      {/* Right pan (Structured Dictionary / AI) */}
-      <path
-        d="M27.4 17.5L25.1 22.1M27.4 17.5L29.7 22.1"
-        stroke="#c4b5fd"
-        strokeWidth="1.05"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24.6 22.1C25.3 23.9 29.5 23.9 30.2 22.1"
-        stroke="#a78bfa"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="27.4" cy="21.1" r="1.35" fill="#c4b5fd" />
-
-      {/* Central diamond fulcrum (Deterministic Truth) */}
-      <path
-        d="M20 14.8L22.3 17.2L20 19.6L17.7 17.2Z"
-        fill="#f8fafc"
-        stroke="#22d3ee"
+        d="M11.6 19.3L24 28.2L36.4 19.3"
+        stroke="#e0f2fe"
+        strokeOpacity="0.5"
         strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Mizan horizontal balance beam */}
+      <line
+        x1="12.5"
+        y1="14.5"
+        x2="35.5"
+        y2="14.5"
+        stroke={`url(#${gradBeam})`}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+
+      {/* Left data orb (CSV dataset) */}
+      <circle cx="12.5" cy="10.2" r="3.4" fill="#22d3ee" />
+      <circle cx="11.6" cy="9.3" r="1.1" fill="#ecfeff" opacity="0.85" />
+
+      {/* Right 4-point AI star (Gemini / Kamus enrichment) */}
+      <path
+        d="M35.5 6.1L36.8 9.2L39.9 10.5L36.8 11.8L35.5 14.9L34.2 11.8L31.1 10.5L34.2 9.2Z"
+        fill="#d8b4fe"
+      />
+
+      {/* Base pedestal pill (balanced foundation) */}
+      <rect x="19" y="38.2" width="10" height="2.4" rx="1.2" fill="#34d399" opacity="0.85" />
+
+      {/* Center emerald diamond fulcrum (deterministic truth) */}
+      <path
+        d="M24 9.8L28.4 14.5L24 19.2L19.6 14.5Z"
+        fill={`url(#${gradFulcrum})`}
+        stroke="#ecfdf5"
+        strokeWidth="1.35"
         strokeLinejoin="round"
       />
     </svg>

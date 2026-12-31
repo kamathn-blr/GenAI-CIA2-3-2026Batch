@@ -210,8 +210,8 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
               !entry.userEdited && match.suggestedFieldName
                 ? match.suggestedFieldName
                 : entry.readableName,
-            description: match.description,
-            descriptionSource: "gemini_ai",
+            description: entry.userEdited ? entry.description : match.description,
+            descriptionSource: entry.userEdited ? "user_edited" : "gemini_ai",
             semanticRole: match.semanticRole,
             piiSensitivity: match.piiSensitivity,
             qualityNotes: match.qualityNotes || entry.qualityNotes,

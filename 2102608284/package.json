@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc tests/profiler.test.ts tests/dictionary.test.ts tests/api.test.ts tests/export.test.ts --outDir .tmp-tests --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --strict && node --test .tmp-tests/tests/profiler.test.js .tmp-tests/tests/dictionary.test.js .tmp-tests/tests/api.test.js .tmp-tests/tests/export.test.js"
+    "test": "tsc tests/profiler.test.ts tests/dictionary.test.ts tests/api.test.ts tests/export.test.ts tests/enhancements.test.ts --outDir .tmp-tests --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --strict && node --test .tmp-tests/tests/profiler.test.js .tmp-tests/tests/dictionary.test.js .tmp-tests/tests/api.test.js .tmp-tests/tests/export.test.js .tmp-tests/tests/enhancements.test.js"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

@@ -5,7 +5,7 @@
 > **University Generative AI Project (BTIN135 — CIA-2/3)**  
 > **Faculty Review Deadline:** 5 January 2027 · **Final Submission Deadline:** 15 January 2027  
 > **Live Deployment (Vercel):** [https://data-dictionary-app-eta.vercel.app](https://data-dictionary-app-eta.vercel.app)  
-> **Status:** Production build (`28/28` routes), `25/25` automated tests, live Gemini AI (`gemini-3.5-flash-lite`), live Supabase Postgres, and Clerk auth (with Glassy OTP V15 + Google OAuth) are deployed and verified · Formal faculty sign-off on [`API_CHECKPOINT.md`](API_CHECKPOINT.md) is **pending**.
+> **Status:** Production build (`28/28` routes), `30/30` automated tests, live Gemini AI (`gemini-3.5-flash-lite`), live Supabase Postgres, and Clerk auth (with Glassy OTP V15 + Google OAuth) are deployed and verified · Formal faculty sign-off on [`API_CHECKPOINT.md`](API_CHECKPOINT.md) is **pending**.
 
 > **Final University Repository:** `https://github.com/kamathn-blr/GenAI-CIA2-3-2026Batch.git`  
 > *(Submitted via fork & Pull Request under branch/folder `2102608284` for faculty review and merge.)*
@@ -35,7 +35,8 @@ Raw CSV datasets are frequently shared without documentation, hiding missing val
 - **Interactive Visualizations (`/profile`):** Responsive Recharts charts — column type donut, missing-value bar chart, numeric distribution histogram, most frequent category bar chart, clickable completeness indicators, interactive **Column Inspector**, and clearly labeled **Heuristic Quality Score** (`0.55×Completeness + 0.25×Uniqueness + 0.20×Consistency`).
 - **Automatic Data Dictionary (`/dictionary`):** One entry per column with original name, suggested readable name, inferred type, example values, missing %, unique count, identifier candidacy & reason, validation observations, and explicit **Measured Fact vs. Inferred Description** badges (`deterministic`, `gemini_ai`, `user_edited`). Searchable, filterable, sortable, and inline-editable for both suggested field names and descriptions.
 - **Direct Gemini AI Insights (`/insights`):** Official `@google/genai` SDK (`gemini-3.5-flash-lite`) with formal `responseSchema` structured output, automatic PII/sensitive-column redaction (with live collapsible JSON payload preview), 20-second timeout, and graceful error handling (`503` / `401` / `429` / `504`). Also includes a clearly labeled **Local Demo Preview (Not AI)** for offline layout inspection.
-- **Report Exports (`/export`):** Dated downloads for **Dataset Profile JSON**, **Data Dictionary CSV** (RFC 4180 + UTF-8 BOM for Excel Unicode support), **Data Dictionary JSON**, **Human-Readable Markdown Report** (all 7 required sections), and **Print / Save PDF** — plus live inline previews and copy-to-clipboard.
+- **Report Exports, Cleaner & Developer Code (`/export`):** Dated downloads for **Dataset Profile JSON**, **Data Dictionary CSV** (RFC 4180 + UTF-8 BOM), **Data Dictionary JSON**, **Human-Readable Markdown Report**, **PostgreSQL `CREATE TABLE` DDL (`.sql`)**, **Python `pandas` loader (`.py`)**, **Print / Save PDF**, and a **One-Click CSV Cleaner & Live Re-Profiler** (deduplicate, trim whitespace, standardize missing tokens, `snake_case` headers) with syntax-highlighted previews and copy-to-clipboard.
+- **Numeric Correlation Matrix (`/profile`):** Deterministic pairwise **Pearson `r` heatmap** across all numeric columns with exact pair counts (`n`) and strength interpretation.
 - **External REST API & Docs (`/docs`, `/api/openapi.json`):** Consistent `{ ok, data | error, meta }` JSON envelope across all 8 `/api/v1/*` routes, live health check tester, error examples, data limits, use cases, and admin-protected `/api-keys` management UI.
 
 ---
@@ -253,10 +254,10 @@ npm run build
 
 | University Requirement | Implemented Feature / Location | Verification Evidence | Status |
 | :--- | :--- | :--- | :--- |
-| Individual functional application | Full Next.js dashboard (`/`, `/upload`, `/profile`, `/dictionary`, `/insights`, `/export`, `/datasets`, `/about`, `/sign-in`, `/sign-up`) | `npm run build` (`28/28` routes), `npm test` (`25/25`), live Vercel browser checks | **Implemented & Live** |
-| Upload CSV, detect types, quality stats, missing/dupes | `src/lib/profiler/profiler.ts`, `UploadZone.tsx`, `DataPreviewTable.tsx` | `25/25` unit tests + invalid/empty upload checks | **Implemented & Verified** |
-| Visualizations & interactive inspection | `QualityCharts.tsx`, `SchemaTopology.tsx`, frosted glass `KpiCard.tsx` | Verified live on `ecommerce_sales.csv` and `student_records.csv` | **Implemented & Live** |
-| Automatic data dictionary & report exports | `DictionaryTable.tsx`, `formatters.ts` (JSON/CSV/MD/PDF) | 4-dataset test suite + Unicode/quote CSV round-trip test | **Implemented & Verified** |
+| Individual functional application | Full Next.js dashboard (`/`, `/upload`, `/profile`, `/dictionary`, `/insights`, `/export`, `/datasets`, `/about`, `/sign-in`, `/sign-up`) | `npm run build` (`28/28` routes), `npm test` (`30/30`), live Vercel browser checks | **Implemented & Live** |
+| Upload CSV, detect types, quality stats, missing/dupes | `src/lib/profiler/profiler.ts`, `UploadZone.tsx`, `DataPreviewTable.tsx` | `30/30` unit tests + invalid/empty upload checks | **Implemented & Verified** |
+| Visualizations & interactive inspection | `QualityCharts.tsx`, `SchemaTopology.tsx`, `CorrelationMatrix.tsx`, frosted glass `KpiCard.tsx` | Verified live on `ecommerce_sales.csv` and `student_records.csv` | **Implemented & Live** |
+| Automatic data dictionary, cleaner & exports | `DictionaryTable.tsx`, `formatters.ts`, `transformers.ts` (JSON/CSV/MD/PDF/SQL/pandas + CSV Cleaner) | Multi-dataset test suite + Unicode/quote CSV + SQL/pandas/Pearson tests | **Implemented & Verified** |
 | Direct Gemini API integration | `src/lib/gemini/enrich.ts` (`@google/genai`, `gemini-3.5-flash-lite`, `responseSchema`, PII redaction) | Live `HTTP 200` call verified on Vercel with `GEMINI_API_KEY` | **Live & Verified** |
 | External application API endpoints | `/api/v1/health`, `/profile`, `/dictionary`, `/dictionary/enrich`, `/datasets`, `/datasets/[id]`, `/datasets/[id]/export` | Consistent `{ ok, data \| error, meta }` envelope; live `200`/`401`/`403`/`503` checks | **Implemented & Live** |
 | Structured API key auth & authorization | `src/lib/auth/api-keys.ts`, `supabase/schema.sql`, `/api-keys`, `API_CHECKPOINT.md` | SHA-256 hashing + live `401`/`403`/`200` matrix verified against Supabase Postgres | **Pending Formal Faculty Sign-Off** |

@@ -17,6 +17,7 @@ import { EmptyDatasetState } from "@/components/EmptyDatasetState";
 import { KpiCard } from "@/components/KpiCard";
 import { QualityCharts } from "@/components/QualityCharts";
 import { SchemaTopology } from "@/components/SchemaTopology";
+import { CorrelationMatrix } from "@/components/CorrelationMatrix";
 import { DataPreviewTable } from "@/components/DataPreviewTable";
 
 export default function DatasetProfilePage() {
@@ -170,6 +171,13 @@ export default function DatasetProfilePage() {
       <QualityCharts
         key={`${profile.datasetName}-${profile.generatedAt}`}
         profile={profile}
+      />
+
+      {/* Deterministic Pearson correlation heatmap (numeric columns only) */}
+      <CorrelationMatrix
+        key={`corr-${profile.datasetName}-${profile.generatedAt}`}
+        rows={previewRows}
+        columns={profile.columns}
       />
 
       {/* Automated quality warnings */}

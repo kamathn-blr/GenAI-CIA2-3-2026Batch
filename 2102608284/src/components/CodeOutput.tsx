@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-type CodeLanguage = "json" | "csv" | "markdown" | "bash" | "auto";
+type CodeLanguage = "json" | "csv" | "markdown" | "bash" | "sql" | "python" | "auto";
 
 interface CodeOutputProps {
   code: string;
@@ -169,6 +169,84 @@ function highlightBashLine(line: string): ReactNode {
     });
 }
 
+function highlightSqlLine(line: string): ReactNode {
+  if (/^\s*--/.test(line)) {
+    return <span className="text-slate-400 italic">{line}</span>;
+  }
+  return line
+    .split(/('(?:''|[^'])*'|\b(?:CREATE|TABLE|IF|NOT|EXISTS|NULL|PRIMARY|KEY|COMMENT|ON|COLUMN|IS|BIGINT|DOUBLE|PRECISION|BOOLEAN|DATE|VARCHAR|TEXT)\b|-?\d+)/gi)
+    .map((tok, i) => {
+      if (tok.startsWith("'")) {
+        return (
+          <span key={i} className="text-emerald-300">
+            {tok}
+          </span>
+        );
+      }
+      if (/^(CREATE|TABLE|IF|NOT|EXISTS|NULL|PRIMARY|KEY|COMMENT|ON|COLUMN|IS)$/i.test(tok)) {
+        return (
+          <span key={i} className="text-cyan-300 font-semibold">
+            {tok}
+          </span>
+        );
+      }
+      if (/^(BIGINT|DOUBLE|PRECISION|BOOLEAN|DATE|VARCHAR|TEXT)$/i.test(tok)) {
+        return (
+          <span key={i} className="text-violet-300 font-semibold">
+            {tok}
+          </span>
+        );
+      }
+      if (/^-?\d+$/.test(tok)) {
+        return (
+          <span key={i} className="text-amber-300">
+            {tok}
+          </span>
+        );
+      }
+      return <span key={i} className="text-slate-200">{tok}</span>;
+    });
+}
+
+function highlightPythonLine(line: string): ReactNode {
+  if (/^\s*#/.test(line)) {
+    return <span className="text-slate-400 italic">{line}</span>;
+  }
+  return line
+    .split(/("(?:\\.|[^"\\])*"|\b(?:import|as|print|int|True|False|None|def|return)\b|-?\d+)/g)
+    .map((tok, i) => {
+      if (tok.startsWith('"')) {
+        return (
+          <span key={i} className="text-emerald-300">
+            {tok}
+          </span>
+        );
+      }
+      if (/^(import|as|print|int|def|return)$/.test(tok)) {
+        return (
+          <span key={i} className="text-cyan-300 font-semibold">
+            {tok}
+          </span>
+        );
+      }
+      if (/^(True|False|None)$/.test(tok)) {
+        return (
+          <span key={i} className="text-pink-400 font-semibold">
+            {tok}
+          </span>
+        );
+      }
+      if (/^-?\d+$/.test(tok)) {
+        return (
+          <span key={i} className="text-amber-300">
+            {tok}
+          </span>
+        );
+      }
+      return <span key={i} className="text-slate-200">{tok}</span>;
+    });
+}
+
 function detectLanguage(code: string): Exclude<CodeLanguage, "auto"> {
   const trimmed = code.trim();
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) return "json";
@@ -201,7 +279,11 @@ export function CodeOutput({
               ? highlightCsvLine(line, i)
               : lang === "markdown"
                 ? highlightMarkdownLine(line)
-                : highlightBashLine(line)}
+                : lang === "sql"
+                  ? highlightSqlLine(line)
+                  : lang === "python"
+                    ? highlightPythonLine(line)
+                    : highlightBashLine(line)}
         </div>
       ))}
     </pre>
