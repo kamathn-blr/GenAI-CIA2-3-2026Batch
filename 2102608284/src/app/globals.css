@@ -1025,6 +1025,109 @@ input[data-input-otp] {
   animation: glassySpark 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* =====================================================================
+   Mizan AI — 6.2s 2090 Post-Login Observatory Boot Sequence
+   ===================================================================== */
+.mizan-boot-grid {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -24%;
+  height: 58%;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.14) 1px, transparent 1px);
+  background-size: 56px 44px;
+  transform: perspective(520px) rotateX(68deg);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 92%);
+  animation: mizanBootGridDrift 12s linear infinite;
+}
+
+.mizan-boot-scanline {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), rgba(168, 85, 247, 0.45), transparent);
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.5);
+  animation: mizanBootSweep 3.2s ease-in-out infinite;
+}
+
+.mizan-boot-logo {
+  animation: mizanBootLogoIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mizan-boot-ring-outer {
+  animation: xenoSpin 18s linear infinite;
+}
+
+.mizan-boot-ring-inner {
+  animation: xenoSpinReverse 12s linear infinite;
+}
+
+.mizan-boot-chip-left {
+  animation: mizanBootChipL 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mizan-boot-chip-right {
+  animation: mizanBootChipR 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mizan-boot-filament {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: mizanBootFilament 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mizan-boot-rise {
+  animation: mizanBootRise 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mizan-boot-iris-out {
+  animation: mizanBootIrisOut 680ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes mizanBootLogoIn {
+  from { opacity: 0; transform: scale(0.65); filter: blur(10px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes mizanBootGridDrift {
+  from { background-position: 0 0; }
+  to { background-position: 0 44px; }
+}
+
+@keyframes mizanBootSweep {
+  0% { top: -4%; opacity: 0; }
+  12% { opacity: 0.7; }
+  88% { opacity: 0.5; }
+  100% { top: 104%; opacity: 0; }
+}
+
+@keyframes mizanBootChipL {
+  from { opacity: 0; transform: translate3d(-34px, 0, 0) scale(0.92); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes mizanBootChipR {
+  from { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.92); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes mizanBootFilament {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes mizanBootRise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(4px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+@keyframes mizanBootIrisOut {
+  from { opacity: 1; transform: scale(1); filter: blur(0); }
+  to { opacity: 0; transform: scale(1.06); filter: blur(10px); }
+}
+
 .glassy-fade-in {
   animation: glassyFadeIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1503,6 +1606,16 @@ input[type="checkbox"] {
   .glassy-hero-check,
   .glassy-ripple,
   .glassy-spark,
+  .mizan-boot-grid,
+  .mizan-boot-scanline,
+  .mizan-boot-ring-outer,
+  .mizan-boot-ring-inner,
+  .mizan-boot-logo,
+  .mizan-boot-chip-left,
+  .mizan-boot-chip-right,
+  .mizan-boot-filament,
+  .mizan-boot-rise,
+  .mizan-boot-iris-out,
   .xeno-glitch-hover:hover {
     animation: none !important;
   }

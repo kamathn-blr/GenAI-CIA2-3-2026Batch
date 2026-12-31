@@ -246,6 +246,11 @@ export function GlassyOtpPortal({ mode }: GlassyOtpPortalProps) {
     setNotice("");
     setOauthBusy(true);
     try {
+      window.sessionStorage.setItem("mizan_boot_pending", "1");
+    } catch {
+      // Ignore storage errors
+    }
+    try {
       const redirectUrl = safeRedirect;
       const redirectCallbackUrl = isSignUp
         ? "/sign-up/sso-callback"
@@ -596,6 +601,11 @@ export function GlassyOtpPortal({ mode }: GlassyOtpPortalProps) {
         setError(extractClerkError(res.error));
         setFinalizing(false);
         return;
+      }
+      try {
+        window.sessionStorage.setItem("mizan_boot_pending", "1");
+      } catch {
+        // Ignore storage errors
       }
       router.replace(safeRedirect);
       router.refresh();

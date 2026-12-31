@@ -32,6 +32,7 @@ import { SystemDiagnostics } from "./SystemDiagnostics";
 import { ClerkAccountControl } from "./ClerkAccountControl";
 import { MizanLogo } from "./MizanLogo";
 import { PageTransition } from "./PageTransition";
+import { MizanBootSequence } from "./MizanBootSequence";
 
 interface NavGroup {
   label: string;
@@ -458,6 +459,9 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex text-slate-100">
+      {/* 6.2s 2090 AI Observatory Boot Intro (plays once right after login or on Replay) */}
+      <MizanBootSequence clerkConfigured={clerkConfigured} />
+
       {/* Subtle pulse-only top edge effect (hidden at rest & during scrolling) */}
       <div id="xeno-scan-edge" aria-hidden="true" className="no-print" />
 

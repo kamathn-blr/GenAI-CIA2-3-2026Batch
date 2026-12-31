@@ -127,6 +127,18 @@ export function CommandDeck({
         },
       },
       {
+        id: "fx-boot",
+        group: "System FX",
+        code: "SYS-03",
+        label: "Replay 2090 Boot Intro",
+        desc: "Play the 6-second post-login Mizan AI observatory sequence",
+        icon: Sparkles,
+        action: () => {
+          window.dispatchEvent(new Event("mizan:boot"));
+          closeDeck();
+        },
+      },
+      {
         id: "sample-ecom",
         group: "Quick Actions",
         code: "DAT-01",
