@@ -162,7 +162,7 @@ html[data-grid="turbo"] .xeno-hover-grid {
   transition: opacity 0.25s ease;
 }
 
-/* Top edge chromatic laser progress scanner */
+/* Top edge chromatic pulse (hidden at rest so scrolling stays distraction-free) */
 #xeno-scan-edge {
   position: fixed;
   top: 0;
@@ -180,10 +180,10 @@ html[data-grid="turbo"] .xeno-hover-grid {
     transparent 100%
   );
   background-size: 200% 100%;
-  opacity: 0.45;
+  opacity: 0;
   animation: xenoScanBar 6s linear infinite;
   box-shadow: 0 0 12px rgba(var(--xeno-a-rgb), 0.55);
-  transition: opacity 180ms ease, height 180ms ease;
+  transition: opacity 240ms ease, height 200ms ease;
 }
 
 #xeno-scan-edge[data-pulse="active"] {

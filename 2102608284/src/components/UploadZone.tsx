@@ -179,7 +179,7 @@ export function UploadZone({
           {SAMPLE_DATASETS.map((sample) => (
             <div
               key={sample.name}
-              className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3"
+              className="xeno-card rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3"
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
@@ -194,7 +194,7 @@ export function UploadZone({
                       Sample Data
                     </span>
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">{sample.hint}</div>
+                  <div className="text-[11px] leading-relaxed text-slate-500 mt-0.5">{sample.hint}</div>
                 </div>
               </div>
 

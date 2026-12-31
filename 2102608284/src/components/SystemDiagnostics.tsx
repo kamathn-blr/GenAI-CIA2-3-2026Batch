@@ -31,49 +31,6 @@ interface SystemDiagnosticsProps {
   inline?: boolean;
 }
 
-/** Live Scroll-Depth Chromatic Progress Beam right beneath header. */
-export function ScrollProgressBeam() {
-  const pathname = usePathname();
-  const scrollBarRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const updateScroll = () => {
-      const bar = scrollBarRef.current;
-      if (!bar) return;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
-        docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-      bar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
-    };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll);
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-    };
-  }, [pathname]);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="no-print fixed left-0 lg:left-64 right-0 top-16 z-30 h-[2px] pointer-events-none bg-transparent"
-    >
-      <div
-        ref={scrollBarRef}
-        className="h-full w-full origin-left"
-        style={{
-          transform: "scaleX(0)",
-          background:
-            "linear-gradient(90deg, var(--xeno-a), var(--xeno-c), var(--xeno-b))",
-          boxShadow: "0 0 10px var(--xeno-a)",
-        }}
-      />
-    </div>
-  );
-}
-
 /**
  * Unobtrusive 2090 Engineering Diagnostics Console.
  * Reports 100% REAL live browser FPS (sparkline), real `/api/v1/health` HTTP

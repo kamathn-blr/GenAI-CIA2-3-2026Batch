@@ -28,7 +28,7 @@ import {
   type GridIntensity,
   type SpectrumKey,
 } from "./CommandDeck";
-import { ScrollProgressBeam, SystemDiagnostics } from "./SystemDiagnostics";
+import { SystemDiagnostics } from "./SystemDiagnostics";
 import { ClerkAccountControl } from "./ClerkAccountControl";
 import { MizanLogo } from "./MizanLogo";
 import { PageTransition } from "./PageTransition";
@@ -458,7 +458,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex text-slate-100">
-      {/* Razor-thin chromatic top edge laser scanner */}
+      {/* Subtle pulse-only top edge effect (hidden at rest & during scrolling) */}
       <div id="xeno-scan-edge" aria-hidden="true" className="no-print" />
 
       <CommandDeck
@@ -470,8 +470,6 @@ export function AppShell({
         onToggleGridMode={handleToggleGridMode}
       />
 
-      <ScrollProgressBeam />
-
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
@@ -480,7 +478,7 @@ export function AppShell({
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="no-print hidden lg:block w-64 shrink-0 border-r border-cyan-400/15 bg-[#040a16]/82 backdrop-blur-xl sticky top-0 h-screen">
+      <aside className="no-print hidden lg:block w-64 shrink-0 border-r border-white/[0.08] bg-[#040a16]/90 backdrop-blur-2xl sticky top-0 h-screen">
         {renderNav()}
       </aside>
 
@@ -507,8 +505,8 @@ export function AppShell({
 
       {/* Main area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top bar */}
-        <header className="no-print sticky top-0 z-30 h-16 border-b border-cyan-400/15 bg-[#040a16]/75 backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Top bar (clean elevated obsidian glass, zero scrolling neon line) */}
+        <header className="no-print sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#040a16]/90 backdrop-blur-2xl shadow-[0_8px_28px_rgba(2,6,23,0.42)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
