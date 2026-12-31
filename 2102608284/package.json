@@ -1,0 +1,35 @@
+{
+  "name": "data-dictionary-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "tsc tests/profiler.test.ts tests/dictionary.test.ts tests/api.test.ts tests/export.test.ts --outDir .tmp-tests --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --strict && node --test .tmp-tests/tests/profiler.test.js .tmp-tests/tests/dictionary.test.js .tmp-tests/tests/api.test.js .tmp-tests/tests/export.test.js"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.3",
+    "@google/genai": "^3.12.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/papaparse": "^5.5.3",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "papaparse": "^5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

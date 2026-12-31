@@ -1,0 +1,17 @@
+student_id,full_name,email,enrollment_date,department,semester,gpa,attendance_pct,scholarship_awarded,advisor_notes
+STU-2401,Aisha Khan,aisha.khan@univ.edu,2024-08-12,Computer Science,5,3.82,94.5,true,Dean list honoree
+STU-2402,Rishi Mehta,rishi.mehta@univ.edu,2024-08-12,Data Science,5,3.45,88.0,false,
+STU-2403,Neha Sharma,neha.sharma@univ.edu,2024-08-13,Computer Science,5,,91.2,true,Midterm makeup pending
+STU-2404,Karan Patel,karan.patel@univ.edu,2024-08-13,Electronics,3,2.95,72.5,false,Attendance warning
+STU-2405,Maya Nair,,2024-08-14,Data Science,3,3.68,96.0,true,
+STU-2406,Aditya Rao,aditya.rao@univ.edu,2024-08-14,Mechanical,7,3.12,81.4,false,Capstone registered
+STU-2407,Zoya Ali,zoya.ali@univ.edu,2024-08-15,Computer Science,5,3.91,98.2,true,Research assistant
+STU-2408,Vikash Kumar,vikash.k@univ.edu,2024-08-15,Electronics,3,2.60,68.0,false,Needs tutoring
+STU-2408,Vikash Kumar,vikash.k@univ.edu,2024-08-15,Electronics,3,2.60,68.0,false,Needs tutoring
+STU-2409,Ritika Das,ritika.das@univ.edu,2024-08-16,Data Science,5,3.54,,true,
+STU-2410,Omkar Joshi,omkar.j@univ.edu,2024-08-16,Mechanical,7,3.28,85.6,false,
+STU-2411,Simran Kaur,simran.kaur@univ.edu,2024-08-17,Computer Science,3,3.77,92.8,true,Hackathon winner
+STU-2412,Varun Iyer,varun.iyer@univ.edu,2024-08-17,Electronics,5,3.05,79.0,false,
+STU-2413,Sana Mirza,sana.mirza@univ.edu,2024-08-18,Data Science,3,,87.3,false,Transfer credit pending
+STU-2414,Pranav Sen,pranav.sen@univ.edu,2024-08-18,Mechanical,7,3.41,90.1,false,
+STU-2415,Isha Tiwari,isha.tiwari@univ.edu,2024-08-19,Computer Science,5,3.88,95.4,true,TA for Intro Python
