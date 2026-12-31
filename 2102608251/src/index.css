@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0F1115;
+  --color-charcoal: #171A21;
+  --color-charcoal-elevated: #1D212B;
+  --color-border-subtle: #262B36;
+  --color-amber-gold: #F5B742;
+  --color-sage-teal: #4ECDC4;
+  --color-soft-coral: #FF6B6B;
+  --color-ivory: #F3F4F6;
+  --color-muted-gray: #9CA3AF;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0F1115;
+    color: #F3F4F6;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0F1115;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #262B36;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363D4D;
+  }
+}
+
+/* Frosted glass drawer & editorial utilities */
+.glass-drawer {
+  background: rgba(23, 26, 33, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.editorial-card {
+  background: #171A21;
+  border: 1px solid #262B36;
+  border-radius: 16px;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editorial-card:hover {
+  border-color: #323846;
+}
+
+/* Subtle AI Skeleton Shimmer */
+@keyframes smriti-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(29, 33, 43, 0.65) 25%,
+    rgba(46, 53, 68, 0.85) 50%,
+    rgba(29, 33, 43, 0.65) 75%
+  );
+  background-size: 200% 100%;
+  animation: smriti-shimmer 1.5s infinite linear;
+}
+
+/* Print styles for Weekly Digest light-paper PDF export */
+@media print {
+  @page {
+    margin: 18mm;
+    size: A4;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .print-only-area,
+  .print-only-area * {
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+
+  .print-only-area {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    padding: 24px !important;
+    border-radius: 8px !important;
+  }
+
+  .print-only-area > div,
+  .print-only-area .bg-\[\#0F1115\]\/70,
+  .print-only-area .bg-\[\#F5B742\]\/10 {
+    background: #f9fafb !important;
+  }
+}
