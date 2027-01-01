@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GenerationResult } from "@/lib/contracts";
+import RobotStory from "@/components/robot-story";
+import RobotWorkbench from "@/components/robot-workbench";
+import type { RobotInteraction } from "@/components/robot-crew";
 
-type TabName = "script" | "explanation" | "safety";
+type TabName = "script" | "explanation" | "safety" | "how-to";
 type SpeechResultItem = { 0: { transcript: string }; isFinal: boolean };
 type SpeechResults = { length: number; [index: number]: SpeechResultItem };
 type SpeechResultEvent = Event & { resultIndex: number; results: SpeechResults };
@@ -22,14 +25,10 @@ type SpeechRecognizer = {
 type SpeechRecognitionConstructor = new () => SpeechRecognizer;
 type SpeechWindow = Window & { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor };
 type RecentScript = { id: string; savedAt: number; task: string; shell: string; distro: string; experience: string; result: GenerationResult };
+function resultInteraction(result: GenerationResult): RobotInteraction {
+  return result.needsClarification || result.riskLevel === "medium" || result.riskLevel === "high" || result.safetyNotes.length > 0 || result.flaggedBehaviors.length > 0 ? "warning" : "success";
+}
 const recentStorageKey = "shellsmith.recent.v2";
-const examples = [
-  "Find the 10 largest files in my home directory.",
-  "Create a dated backup folder and copy my Documents folder into it.",
-  "Find .log files older than 30 days and show me which ones would be deleted.",
-  "Show free and used space for each mounted filesystem.",
-  "List failed system services without changing their state.",
-];
 const refinementExamples = [
   "Add clear error handling and explain what happens if a command fails.",
   "Add short comments so I can understand each step.",
@@ -79,6 +78,7 @@ export default function Generator() {
   const [recent, setRecent] = useState<RecentScript[]>([]);
   const [recentReady, setRecentReady] = useState(false);
   const [refinement, setRefinement] = useState("");
+  const [robotInteraction, setRobotInteraction] = useState<RobotInteraction>("idle");
   const recognitionRef = useRef<SpeechRecognizer | null>(null);
 
   useEffect(() => {
@@ -110,23 +110,28 @@ export default function Generator() {
     if (!result) return "";
     return result.riskLevel === "needs-clarification" ? "Clarification needed" : `${result.riskLevel[0].toUpperCase()}${result.riskLevel.slice(1)} risk`;
   }, [result]);
+  const scriptExtension = shell === "sh" ? "sh" : shell;
+  const runCommand = `${shell} shellsmith-script.${scriptExtension}`;
 
   async function generate() {
     if (!task.trim() || busy) return;
-    setBusy(true); setError(""); setCopied(false); setResult(null); setRefinement(""); setActiveTab("script");
+    setBusy(true); setRobotInteraction("loading"); setError(""); setCopied(false); setResult(null); setRefinement(""); setActiveTab("script");
     try {
       const response = await fetch("/api/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ task, shell, distro, experience }) });
       const body = await response.json();
       if (!response.ok || !body.ok) throw new Error(body.error?.message || "Could not generate a script. Please try again.");
-      setResult(body.data as GenerationResult);
+      const generated = body.data as GenerationResult;
+      setResult(generated);
+      setRobotInteraction(resultInteraction(generated));
     } catch (cause) {
+      setRobotInteraction("error");
       setError(cause instanceof Error ? cause.message : "Could not reach the generator. Check your connection and try again.");
     } finally { setBusy(false); }
   }
 
   async function refineScript() {
     if (!result?.script || !refinement.trim() || busy) return;
-    setBusy(true); setError(""); setCopied(false);
+    setBusy(true); setRobotInteraction("loading"); setError(""); setCopied(false);
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
@@ -135,10 +140,13 @@ export default function Generator() {
       });
       const body = await response.json();
       if (!response.ok || !body.ok) throw new Error(body.error?.message || "Could not refine the script. Please try again.");
-      setResult(body.data as GenerationResult);
+      const generated = body.data as GenerationResult;
+      setResult(generated);
+      setRobotInteraction(resultInteraction(generated));
       setRefinement("");
       setActiveTab("script");
     } catch (cause) {
+      setRobotInteraction("error");
       setError(cause instanceof Error ? cause.message : "Could not reach the generator. Check your connection and try again.");
     } finally { setBusy(false); }
   }
@@ -148,7 +156,7 @@ export default function Generator() {
     try {
       await navigator.clipboard.writeText(result.script);
       setCopied(true); window.setTimeout(() => setCopied(false), 1800);
-    } catch { setError("Clipboard access was blocked. Select the script and copy it manually."); }
+    } catch { setRobotInteraction("error"); setError("Clipboard access was blocked. Select the script and copy it manually."); }
   }
 
   function downloadScript() {
@@ -166,7 +174,7 @@ export default function Generator() {
 
   function restoreRecent(item: RecentScript) {
     setTask(item.task); setShell(item.shell); setDistro(item.distro); setExperience(item.experience);
-    setResult(item.result); setActiveTab("script"); setError(""); setCopied(false);
+    setResult(item.result); setRobotInteraction(resultInteraction(item.result)); setActiveTab("script"); setError(""); setCopied(false);
   }
 
   function clearRecent() {
@@ -178,17 +186,20 @@ export default function Generator() {
     if (listening) { recognitionRef.current?.stop(); return; }
     const SpeechRecognition = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
     if (!SpeechRecognition) {
+      setRobotInteraction("error");
       setVoiceMessage("Voice input is not supported by this browser. Type your request instead, or try a recent version of Chrome.");
       return;
     }
     const recognition = new SpeechRecognition();
     const startingText = task.trim();
+    let receivedSpeech = false;
     recognition.lang = navigator.language || "en-US";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.onresult = (event) => {
       const spoken = Array.from({ length: event.results.length }, (_, index) => event.results[index][0].transcript).join(" ").trim();
       setTask([startingText, spoken].filter(Boolean).join(startingText ? " " : ""));
+      if (spoken) { receivedSpeech = true; setRobotInteraction("typing"); }
     };
     recognition.onerror = (event) => {
       const message = event.error === "not-allowed" || event.error === "service-not-allowed"
@@ -198,18 +209,22 @@ export default function Generator() {
           : `Voice input stopped (${event.error}). You can still type your task.`;
       setVoiceMessage(message);
       setListening(false);
+      setRobotInteraction("error");
     };
     recognition.onend = () => {
       setListening(false);
       recognitionRef.current = null;
+      setRobotInteraction((current) => current === "listening" ? (startingText || receivedSpeech ? "typing" : "idle") : current);
       setVoiceMessage((current) => current === "Listening… speak your Linux task." ? "Voice input finished. Review the transcript, then generate your script." : current);
     };
     recognitionRef.current = recognition;
     setVoiceMessage("Listening… speak your Linux task.");
+    setRobotInteraction("listening");
     setListening(true);
     try { recognition.start(); } catch {
       recognitionRef.current = null;
       setListening(false);
+      setRobotInteraction("error");
       setVoiceMessage("Could not start voice input. Check microphone permission and try again.");
     }
   }
@@ -221,23 +236,34 @@ export default function Generator() {
     </header>
 
     <main>
+      <RobotStory interaction={robotInteraction} />
+      <div id="workspace" className="shellsmith-workspace">
       <section className="hero"><div className="eyebrow"><span/>Natural language to Linux shell<span/></div><h1>Linux tasks, <strong>translated.</strong></h1><p>Describe what you need. Get a readable shell script with line-by-line explanations and safety notes, ready for you to review.</p><div className="flow-steps" aria-label="How ShellSmith works"><span><b>01</b> Describe the task</span><i aria-hidden="true"/><span><b>02</b> Choose your shell</span><i aria-hidden="true"/><span><b>03</b> Review the script</span></div></section>
+      <RobotWorkbench interaction={robotInteraction} task={task} />
 
+      <div className="robot-mobile-dock" aria-hidden="true"><span>Echo · listening</span><span>Forge · building</span></div>
       <section className="workbench" aria-label="Shell script generator">
         <div className="workbench-head"><div className="workbench-label"><span className="label-icon"><Icon name="terminal" size={15}/></span>Describe your task</div><div className="head-tools"><button className={`voice-btn ${listening ? "listening" : ""}`} type="button" onClick={toggleVoiceInput} disabled={busy} aria-pressed={listening}><Icon name={listening ? "mic-off" : "mic"} size={13}/>{listening ? "Stop listening" : "Speak request"}</button><div className="secure-note"><Icon name="shield" size={12}/> Scripts are never run here</div></div></div>
-        <div className="input-wrap"><label htmlFor="task" className="visually-hidden">Describe the Linux task for your shell script</label><textarea id="task" className="task-input" maxLength={6000} placeholder="e.g. Find files larger than 100 MB in my home folder and list them from largest to smallest..." value={task} onChange={(event) => { setTask(event.target.value); if (!listening) setVoiceMessage(""); }} onKeyDown={submitOnShortcut}/><div className="input-meta"><span>Type or speak. Review the request before generating.</span><span className="input-meta-actions"><span>{task.length.toLocaleString()} / 6,000</span>{task && <button className="text-action" type="button" onClick={() => { setTask(""); setError(""); }} aria-label="Clear task">Clear</button>}</span></div>{voiceMessage && <div className={`voice-feedback ${listening ? "listening" : ""}`} role="status"><span className="voice-dot"/>{voiceMessage}</div>}</div>
+        <div className="input-wrap"><label htmlFor="task" className="visually-hidden">Describe the Linux task for your shell script</label><textarea id="task" className="task-input" maxLength={6000} placeholder="e.g. Find files larger than 100 MB in my home folder and list them from largest to smallest..." value={task} onChange={(event) => { setTask(event.target.value); setRobotInteraction(event.target.value.trim() ? "typing" : "idle"); if (!listening) setVoiceMessage(""); }} onKeyDown={submitOnShortcut}/><div className="input-meta"><span>Type or speak. Review the request before generating.</span><span className="input-meta-actions"><span>{task.length.toLocaleString()} / 6,000</span>{task && <button className="text-action" type="button" onClick={() => { setTask(""); setRobotInteraction("idle"); setError(""); }} aria-label="Clear task">Clear</button>}</span></div>{voiceMessage && <div className={`voice-feedback ${listening ? "listening" : ""}`} role="status"><span className="voice-dot"/>{voiceMessage}</div>}</div>
         <div className="options-row"><div className="field"><label htmlFor="shell">Shell</label><select id="shell" value={shell} onChange={(event) => setShell(event.target.value)}><option value="bash">Bash</option><option value="sh">POSIX sh</option><option value="zsh">Zsh</option><option value="fish">Fish</option></select></div><div className="field"><label htmlFor="distro">Linux target</label><select id="distro" value={distro} onChange={(event) => setDistro(event.target.value)}><option>Portable Linux</option><option>Ubuntu / Debian</option><option>Fedora / RHEL</option><option>Arch Linux</option></select></div><div className="field"><label htmlFor="experience">Explain for</label><select id="experience" value={experience} onChange={(event) => setExperience(event.target.value)}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div><button className="generate-btn" type="button" onClick={() => void generate()} disabled={!task.trim() || busy}>{busy ? <><span className="spinner"/>Generating...</> : <>Generate script <Icon name="arrow" size={13}/></>}</button></div>
       </section>
 
-      <div className="examples"><div className="examples-heading"><span className="examples-label">Start with an example</span><span>Click one to load it into the task box</span></div><div className="example-list">{examples.map((example) => <button className="example-chip" type="button" key={example} onClick={() => { setTask(example); setError(""); }}>{example}<span aria-hidden="true">↗</span></button>)}</div></div>
       {recent.length > 0 && <section className="recent-section" aria-label="Recent scripts"><div className="recent-heading"><div><strong>Recent scripts</strong><span>Saved only in this browser</span></div><button type="button" className="recent-clear" onClick={clearRecent}>Clear history</button></div><div className="recent-list">{recent.map((item) => <button className="recent-item" type="button" key={item.id} onClick={() => restoreRecent(item)}><span className="recent-task">{item.task}</span><span className="recent-meta">{item.shell} · {new Date(item.savedAt).toLocaleDateString()}</span></button>)}</div></section>}
       {error && <div className="error-banner" role="alert">{error}</div>}
 
       <section className="result-card" aria-label="Generated result" aria-live="polite">
-        <div className="result-top"><div className="tabs" role="tablist" aria-label="Generated result sections">{([ ["script", "Script"], ["explanation", "Explanation"], ["safety", "Safety review"] ] as const).map(([id, label]) => <button type="button" key={id} className={`tab ${activeTab === id ? "active" : ""}`} role="tab" aria-selected={activeTab === id} onClick={() => setActiveTab(id)}>{label}</button>)}</div><div className="result-top-right"><span className={`result-state ${result ? "ready" : "waiting"}`}>{result ? result.needsClarification ? "Needs clarification" : "Ready to review" : "Your result"}</span><div className="result-actions"><button className="small-btn" type="button" onClick={() => void copyScript()} disabled={!result?.script || result.needsClarification} aria-label="Copy generated script"><Icon name="copy" size={12}/><span>{copied ? "Copied" : "Copy"}</span></button><button className="small-btn" type="button" onClick={downloadScript} disabled={!result?.script || result.needsClarification} aria-label={`Download ${shell} script file`}><Icon name="download" size={12}/><span>Download .{shell === "sh" ? "sh" : shell}</span></button></div></div></div>
-        {!result ? <div className="result-empty"><div className="empty-inner"><div className="empty-mark">{busy ? <span className="spinner"/> : <Icon name="spark" size={16}/>}</div><div className="empty-title">{busy ? "Building your script" : "Your script will appear here"}</div><div className="empty-copy">{busy ? "Gemini is translating your task and reviewing the commands." : "Write a task above or choose an example to get started. Review every generated command before using it."}</div></div></div> : <>
+        <div className="result-top"><div className="tabs" role="tablist" aria-label="Generated result sections">{([ ["script", "Script"], ["explanation", "Explanation"], ["safety", "Safety review"], ["how-to", "How to use"] ] as const).map(([id, label]) => <button type="button" key={id} className={`tab ${activeTab === id ? "active" : ""}`} role="tab" aria-selected={activeTab === id} onClick={() => setActiveTab(id)}>{label}</button>)}</div><div className="result-top-right"><span className={`result-state ${result ? "ready" : "waiting"}`}>{result ? result.needsClarification ? "Needs clarification" : "Ready to review" : "Your result"}</span><div className="result-actions"><button className="small-btn" type="button" onClick={() => void copyScript()} disabled={!result?.script || result.needsClarification} aria-label="Copy generated script"><Icon name="copy" size={12}/><span>{copied ? "Copied" : "Copy"}</span></button><button className="small-btn" type="button" onClick={downloadScript} disabled={!result?.script || result.needsClarification} aria-label={`Download ${shell} script file`}><Icon name="download" size={12}/><span>Download .{shell === "sh" ? "sh" : shell}</span></button></div></div></div>
+        {activeTab === "how-to" ? <div className="how-to-panel" role="tabpanel" aria-label="How to use your generated script">
+          <div className="how-to-intro"><span className="how-to-kicker">FROM GENERATED CODE TO YOUR TERMINAL</span><h2>How to use your script</h2><p>ShellSmith creates the script for you, but it does not run it. Review the code first, then run it in your Linux terminal when you’re ready.</p></div>
+          <ol className="how-to-steps">
+            <li><span className="how-to-number">01</span><div><h3>Get the code</h3><p>Use <strong>Copy</strong> to paste it into a file, or choose <strong>Download .{scriptExtension}</strong> to save the script.</p></div></li>
+            <li><span className="how-to-number">02</span><div><h3>Review it before running</h3><p>Read the full script, its explanation, and the Safety review. Make sure the selected shell matches the shell you plan to use.</p></div></li>
+            <li><span className="how-to-number">03</span><div><h3>Run it from your Linux terminal</h3><p>Open a terminal, move to the folder where the downloaded file is saved, then run:</p><code className="how-to-command">{runCommand}</code><p className="how-to-note">This runs the script as a whole. You can also review and run commands one at a time if you want to check each step as it goes.</p></div></li>
+          </ol>
+          <div className="how-to-tip"><Icon name="info" size={14}/><span>If a command is unclear or the script would change important files, pause and inspect it before running. ShellSmith does not execute or test scripts on your computer.</span></div>
+        </div> : !result ? <div className="result-empty"><div className="empty-inner"><div className="empty-mark">{busy ? <span className="spinner"/> : <Icon name="spark" size={16}/>}</div><div className="empty-title">{busy ? "Building your script" : "Your script will appear here"}</div><div className="empty-copy">{busy ? "Gemini is translating your task and reviewing the commands." : "Write a task above to get started. Review every generated command before using it."}</div></div></div> : <>
           {activeTab === "script" && <><div className="code-area" aria-label="Generated Bash script">{result.script ? result.script.split("\n").map((line, index) => <div className="line" key={`${index}-${line}`}><span className="line-no">{index + 1}</span><span className="script-text">{line ? highlightLine(line) : " "}</span></div>) : <span className="code-placeholder">No executable script was generated for this request.</span>}</div>{result.assumptions.length > 0 && <div className="notice"><Icon name="info" size={13}/><span><strong>Assumptions:</strong> {result.assumptions.join(" · ")}</span></div>}</>}
-          {activeTab === "explanation" && <div className="explanation"><p>{result.explanation}</p>{result.needsClarification && result.clarificationQuestion && <><h3>Before generating</h3><p>{result.clarificationQuestion}</p></>}{result.lineExplanations.length > 0 && <><h3>Line-by-line guide</h3><ol className="line-guide">{result.lineExplanations.map((item) => <li key={item.line}><span className="guide-number">{item.line}</span><span><code>{result.script.split("\n")[item.line - 1] || "(blank line)"}</code><span className="guide-copy">{item.explanation}</span></span></li>)}</ol></>}{result.environmentNotes.length > 0 && <><h3>Environment compatibility</h3><ul>{result.environmentNotes.map((item, i) => <li key={i}>{item}</li>)}</ul></>}{result.assumptions.length > 0 && <><h3>Assumptions</h3><ul>{result.assumptions.map((item, i) => <li key={i}>{item}</li>)}</ul></>}</div>}
+          {activeTab === "explanation" && <div className="explanation"><p>{result.explanation}</p>{result.needsClarification && result.clarificationQuestion && <><h3>Before generating</h3><p>{result.clarificationQuestion}</p></>}{result.lineExplanations.filter((item) => result.script.split("\n")[item.line - 1]?.trim()).length > 0 && <><h3>Line-by-line guide</h3><ol className="line-guide">{result.lineExplanations.filter((item) => result.script.split("\n")[item.line - 1]?.trim()).map((item) => <li key={item.line}><span className="guide-number">{item.line}</span><span><code>{result.script.split("\n")[item.line - 1]}</code><span className="guide-copy">{item.explanation}</span></span></li>)}</ol></>}{result.environmentNotes.length > 0 && <><h3>Environment compatibility</h3><ul>{result.environmentNotes.map((item, i) => <li key={i}>{item}</li>)}</ul></>}{result.assumptions.length > 0 && <><h3>Assumptions</h3><ul>{result.assumptions.map((item, i) => <li key={i}>{item}</li>)}</ul></>}</div>}
           {activeTab === "safety" && <div className={`risk-box ${result.riskLevel}`}><Icon name={result.riskLevel === "low" ? "shield" : "alert"} size={15}/><div><strong>{riskLabel}</strong><div>{result.safetyNotes.length ? result.safetyNotes.join(" ") : "No known high-impact command pattern was detected by the basic review. Inspect the whole script before using it."}{result.riskFindings.length > 0 && <ol className="safety-findings">{result.riskFindings.map((finding, i) => <li key={`${finding.line}-${i}`}><span className="finding-line">Line {finding.line} · {finding.severity}</span><code>{finding.command}</code><span>{finding.reason}</span></li>)}</ol>}{result.flaggedBehaviors.length > 0 && <ul>{result.flaggedBehaviors.map((item, i) => <li key={i}>{item}</li>)}</ul>}</div></div></div>}
           <div className="notice"><Icon name="alert" size={13}/><span><strong>Review before use.</strong> This script has not been executed or tested. The automated safety review can miss risks.</span></div>
         </>}
@@ -251,6 +277,7 @@ export default function Generator() {
       </section>}
       <div className="success-note" aria-live="polite">{copied ? "Script copied to clipboard." : ""}</div>
       <footer className="footer"><span>Made for careful command-line work.</span><div className="footer-right"><span>NO AUTO-EXECUTION</span><Link href="/docs">API reference</Link><a href="/api/v1/health" target="_blank" rel="noreferrer">Service status ↗</a></div></footer>
+      </div>
     </main>
   </div>;
 }
