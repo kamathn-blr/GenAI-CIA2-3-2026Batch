@@ -25,7 +25,10 @@ export default function RobotStory({ interaction = "idle" }: { interaction?: Rob
       const element = story.current;
       if (!element) return;
       const travel = Math.max(1, element.offsetHeight - window.innerHeight);
-      const next = media.matches ? 1 : clamp((window.scrollY - element.offsetTop) / travel, 0, 1);
+      // Reduced motion should stop the animation, not force the story to its
+      // ending state. Keeping real scroll progress avoids showing the four-robot
+      // outro immediately on systems (commonly macOS) that request less motion.
+      const next = clamp((window.scrollY - element.offsetTop) / travel, 0, 1);
       setProgress((current) => Math.abs(next - current) > 0.002 ? next : current);
     };
     let frame = 0;
@@ -71,7 +74,6 @@ export default function RobotStory({ interaction = "idle" }: { interaction?: Rob
       <h2 className="story-wordmark" style={{ opacity: titleOpacity, filter: `blur(${reducedMotion ? 0 : clamp((progress - 0.08) * 15, 0, 8)}px)`, transform: `translateY(${reducedMotion ? 0 : -Math.max(0, progress - 0.08) * 45}px)` }}>SHELLSMITH</h2>
       <div className="story-model"><RobotCrew progress={progress} workMode={workMode} interaction={interaction}/></div>
       <div className="story-tagline" style={{ opacity: lineOpacity }} aria-live="off"><span>YOUR WORDS. THEIR CRAFT.</span><p>From Linux task to script you can understand.</p></div>
-      <a className="story-skip" href="#workspace">Skip intro <span aria-hidden="true">↘</span></a>
       {activeCard && !workMode && <article className="robot-info-card" key={activeCard.name} aria-live="polite"><span className="robot-card-kicker">{activeCard.role}</span><h3>{activeCard.name}</h3><p>{activeCard.detail}</p>{statusLabel[interaction] && <span className={`robot-live-state ${interaction}`}>{statusLabel[interaction]}</span>}</article>}
       <nav className="robot-face-nav" aria-label="Jump to a crew member">{crewCards.map((member, index) => <button type="button" key={member.name} className={cardIndex === index ? "active" : ""} onClick={() => seekToRobot(index)} aria-label={`Show ${member.name}: ${member.role.toLowerCase()}`} aria-current={cardIndex === index ? "step" : undefined}><span className="robot-face-icon" aria-hidden="true"><i/><i/></span></button>)}</nav>
       <div className="robot-story-progress" role="progressbar" aria-label="Introduction progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ transform: `scaleX(${progress})` }}/></div>
