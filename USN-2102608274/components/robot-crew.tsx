@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 type CrewMember = { name: string; color: string; tool: "mic" | "wrench" | "lens" | "scanner" };
 type RobotRig = { root: THREE.Group; head: THREE.Group; arms: THREE.Group[]; legs: THREE.Group[]; knees: THREE.Group[]; eyes: THREE.Mesh[]; happyEyes: THREE.Mesh[]; accent: THREE.MeshStandardMaterial; blinkAt: number; blinkUntil: number };
+type HoloPanel = { root: THREE.Group; screen: THREE.MeshPhysicalMaterial; scan: THREE.Mesh; lines: THREE.Mesh[]; indicator: THREE.MeshStandardMaterial; frame: THREE.MeshPhysicalMaterial };
 export type RobotInteraction = "idle" | "typing" | "listening" | "loading" | "success" | "warning" | "error";
 type SceneControls = { update: (progress: number, workMode: boolean, interaction: RobotInteraction) => void; dispose: () => void };
 
@@ -121,6 +122,35 @@ function makeRobot(member: CrewMember, index: number) {
   return { root, head, arms, legs, knees, eyes, happyEyes, accent, blinkAt: 2 + index * 0.83, blinkUntil: 0 } satisfies RobotRig;
 }
 
+function makeHoloPanel(accentColor: string, lineCount: number): HoloPanel {
+  const root = new THREE.Group();
+  const screen = new THREE.MeshPhysicalMaterial({ color: "#0b1714", emissive: accentColor, emissiveIntensity: 0.14, transparent: true, opacity: 0.91, roughness: 0.24, metalness: 0.18, clearcoat: 0.8, side: THREE.DoubleSide });
+  const frame = new THREE.MeshPhysicalMaterial({ color: "#d7e5db", emissive: accentColor, emissiveIntensity: 0.7, roughness: 0.24, metalness: 0.55 });
+  const indicator = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 1.4 });
+  const shell = rounded(0.98, 0.66, 0.055, 0.07, screen);
+  shell.position.z = 0;
+  root.add(shell);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.91, 0.018, 0.018), frame);
+  edge.position.set(0, 0.3, 0.045);
+  root.add(edge);
+  const statusDot = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 10), indicator);
+  statusDot.position.set(-0.39, 0.3, 0.055);
+  root.add(statusDot);
+  const lines: THREE.Mesh[] = [];
+  for (let i = 0; i < lineCount; i += 1) {
+    const width = i === 0 ? 0.45 : 0.29 + (i % 3) * 0.13;
+    const line = new THREE.Mesh(new THREE.BoxGeometry(width, 0.025, 0.018), new THREE.MeshStandardMaterial({ color: i === 0 ? "#d4e5df" : accentColor, emissive: accentColor, emissiveIntensity: 0.58, transparent: true, opacity: i === 0 ? 0.96 : 0.72 }));
+    line.position.set(-0.19 + width * 0.5, 0.16 - i * 0.105, 0.046);
+    root.add(line);
+    lines.push(line);
+  }
+  const scan = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.014, 0.012), new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.78 }));
+  scan.position.set(0, 0.2, 0.06);
+  root.add(scan);
+  root.visible = false;
+  return { root, screen, scan, lines, indicator, frame };
+}
+
 function createScene(canvasHost: HTMLDivElement, initialProgress: number, initialWorkMode: boolean, initialInteraction: RobotInteraction): SceneControls {
   const scene = new THREE.Scene();
   scene.background = null;
@@ -190,6 +220,21 @@ function createScene(canvasHost: HTMLDivElement, initialProgress: number, initia
     scene.add(shadow);
     return shadow;
   });
+  const holoPanels = [makeHoloPanel("#38d7c1", 3), makeHoloPanel("#a7e96a", 4)];
+  holoPanels.forEach((panel) => scene.add(panel.root));
+  const voiceRings = [0, 1, 2].map((index) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32 + index * 0.1, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: "#55ead2", transparent: true, opacity: 0.72, depthWrite: false }));
+    ring.visible = false;
+    scene.add(ring);
+    return ring;
+  });
+  const sparks = Array.from({ length: 7 }, (_, index) => {
+    const material = new THREE.MeshStandardMaterial({ color: "#d5ff7b", emissive: "#b8ef67", emissiveIntensity: 2.3, transparent: true, opacity: 0.9 });
+    const spark = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + (index % 2) * 0.012, 0), material);
+    spark.visible = false;
+    scene.add(spark);
+    return spark;
+  });
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clock = new THREE.Clock();
@@ -236,8 +281,8 @@ function createScene(canvasHost: HTMLDivElement, initialProgress: number, initia
       const box = (window.innerWidth <= 720 && mobileStage ? mobileStage : panel)?.getBoundingClientRect();
       if (box) {
         const compact = window.innerWidth <= 720;
-        const xGap = compact ? Math.min(105, box.width * 0.27) : 64;
-        const feetY = compact ? box.top + box.height * 0.83 : box.top + box.height * 0.76;
+        const xGap = compact ? Math.min(105, box.width * 0.27) : 78;
+        const feetY = compact ? box.top + box.height * 0.83 : box.top + box.height * 0.58;
         [0, 1].forEach((index) => {
           const actor = robots[index];
           const side = index === 0 ? -1 : 1;
@@ -245,17 +290,73 @@ function createScene(canvasHost: HTMLDivElement, initialProgress: number, initia
           const destination = targetFor(screenX, feetY);
           const settle = dock.value;
           actor.root.position.set(destination.x, destination.y + (1 - settle) * 0.055, destination.z);
-          actor.root.scale.setScalar(compact ? 0.24 * settle : 0.31 * settle);
+          actor.root.scale.setScalar(compact ? 0.34 * settle : 0.46 * settle);
           actor.root.rotation.y = side * (interaction === "typing" && index === 0 ? 0.08 : 0.18);
           actor.root.visible = settle > 0.02;
         });
         [2, 3].forEach((index) => { robots[index].root.visible = false; });
         conveyor.visible = false;
         floor.visible = false;
+        const echoActive = interaction === "typing" || interaction === "listening";
+        const forgeActive = interaction === "loading" || interaction === "success" || interaction === "warning" || interaction === "error";
+        const panelStates = [echoActive, forgeActive];
+        holoPanels.forEach((holo, index) => {
+          const actor = robots[index];
+          const active = panelStates[index] && actor.root.visible;
+          holo.root.visible = active;
+          if (!active) return;
+          const towardCenter = index === 0 ? 1 : -1;
+          holo.root.position.set(
+            actor.root.position.x + towardCenter * 0.7,
+            actor.root.position.y + 1.48 + Math.sin(time * 1.6 + index) * 0.035,
+            actor.root.position.z + 0.34,
+          );
+          holo.root.rotation.set(0, index === 0 ? 0.12 : -0.12, index === 0 ? -0.035 : 0.035);
+          holo.root.scale.setScalar(compact ? 0.63 : 0.72);
+          const alertColor = interaction === "error" ? "#ff7775" : "#f3bd58";
+          const color = interaction === "error" || interaction === "warning" ? alertColor : index === 0 ? "#38d7c1" : "#a7e96a";
+          holo.screen.emissive.set(color);
+          holo.frame.emissive.set(color);
+          holo.indicator.color.set(color);
+          holo.indicator.emissive.set(color);
+          holo.indicator.emissiveIntensity = 1.05 + Math.sin(time * 5) * 0.3;
+          holo.scan.visible = interaction === "typing" || interaction === "listening" || interaction === "loading";
+          (holo.scan.material as THREE.MeshBasicMaterial).color.set(color);
+          holo.scan.position.y = -0.22 + ((time * (interaction === "loading" ? 1.1 : 0.65) + index * 0.3) % 1) * 0.43;
+          holo.lines.forEach((line, lineIndex) => {
+            const material = line.material as THREE.MeshStandardMaterial;
+            material.emissive.set(color);
+            line.scale.x = 0.88 + Math.sin(time * 1.8 + lineIndex * 0.9) * 0.08;
+          });
+        });
+        voiceRings.forEach((ring, index) => {
+          const listening = interaction === "listening" && robots[0].root.visible;
+          ring.visible = listening;
+          if (listening) {
+            const pulse = (time * 0.7 + index / voiceRings.length) % 1;
+            ring.position.set(robots[0].root.position.x, robots[0].root.position.y + 2.22, robots[0].root.position.z + 0.35);
+            ring.scale.setScalar(0.68 + pulse * 0.72);
+            (ring.material as THREE.MeshBasicMaterial).opacity = 0.62 * (1 - pulse);
+          }
+        });
+        sparks.forEach((spark, index) => {
+          const hammering = interaction === "loading" && robots[1].root.visible;
+          spark.visible = hammering;
+          if (hammering) {
+            const phase = time * 6.4 + index * 1.73;
+            spark.position.set(robots[1].root.position.x - 0.48 + Math.sin(phase) * 0.2, robots[1].root.position.y + 1.15 + ((phase * 0.08) % 0.38), robots[1].root.position.z + 0.48 + Math.cos(phase) * 0.1);
+            const scale = 0.55 + (Math.sin(phase * 1.7) + 1) * 0.35;
+            spark.scale.setScalar(scale);
+            (spark.material as THREE.MeshStandardMaterial).opacity = 0.45 + (Math.sin(phase) + 1) * 0.25;
+          }
+        });
       }
     } else {
       conveyor.visible = true;
       floor.visible = true;
+      holoPanels.forEach((panel) => { panel.root.visible = false; });
+      voiceRings.forEach((ring) => { ring.visible = false; });
+      sparks.forEach((spark) => { spark.visible = false; });
       let focusX = 0;
       let distance = 12.8;
       let angle = 0;
