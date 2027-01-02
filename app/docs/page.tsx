@@ -1,0 +1,18 @@
+import Link from "next/link";
+import { Icon } from "@/components/icon";
+import ApiDemo from "@/components/api-demo";
+
+export default function Docs() {
+  return <div className="app-shell"><header className="topbar"><Link className="brand" href="/"><span className="brand-mark"><Icon name="terminal" size={17}/></span><span>shellsmith<em> / API reference</em></span></Link><div className="top-actions"><Link className="docs-link" href="/api/v1/docs" target="_blank">OpenAPI JSON <Icon name="arrow" size={12}/></Link></div></header><main className="docs-page"><Link className="back-link" href="/">← Back to generator</Link><div className="eyebrow">Developer reference</div><h1>ShellSmith API</h1><p className="lead">Generate scripts for a selected Linux shell from a plain-language task. The API returns scripts for human review and never executes them.</p>
+    <section className="doc-block"><h2>Authentication</h2><p>External generation requests require an app key in the <code>APP_API_KEY</code> server environment variable. Send it as a Bearer token. This key is separate from your Gemini provider key. Do not place either key in browser code or public repositories.</p><pre>Authorization: Bearer &lt;APP_API_KEY&gt;</pre></section>
+    <section className="doc-block"><h2><span className="method">POST</span>/api/v1/generate</h2><p>Requires the app API key. Request fields:</p><ul><li><code>task</code> required string, up to 6,000 characters.</li><li><code>shell</code> optional: <code>bash</code>, <code>sh</code> (POSIX), <code>zsh</code>, or <code>fish</code>. Defaults to Bash.</li><li><code>distro</code> optional: Portable Linux, Ubuntu / Debian, Fedora / RHEL, or Arch Linux.</li><li><code>experience</code> optional: beginner, intermediate, or advanced.</li></ul><pre>{`curl -X POST "$BASE_URL/api/v1/generate" \\
+  -H "Authorization: Bearer $APP_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"task":"List the 10 largest files in my home folder","shell":"bash","distro":"Portable Linux","experience":"beginner"}'`}</pre><p>Success returns <code>{'{ "ok": true, "data": { ... } }'}</code>. Data includes script, overall explanation, lineExplanations, assumptions, riskLevel, safetyNotes, line-numbered riskFindings, environmentNotes, provider, model, and requestId. Errors return <code>{'{ "ok": false, "error": { "code": "...", "message": "...", "requestId": "..." } }'}</code>.</p></section>
+    <ApiDemo />
+    <section className="doc-block"><h2><span className="method">GET</span>/api/v1/health</h2><p>Returns service status and boolean flags indicating whether generation and external authentication are configured. It never returns secrets.</p><pre>{`curl "$BASE_URL/api/v1/health"`}</pre></section>
+    <section className="doc-block"><h2><span className="method">GET</span>/api/v1/docs</h2><p>Returns the API’s OpenAPI 3.1 JSON description.</p><pre>{`curl "$BASE_URL/api/v1/docs"`}</pre></section>
+    <section className="doc-block"><h2>Errors and limits</h2><ul><li><code>400</code> malformed JSON or unsupported field values.</li><li><code>401</code> missing or incorrect app key.</li><li><code>413</code> request body over 20 KB or task over 6,000 characters.</li><li><code>429</code> Gemini rate limit; retry later.</li><li><code>502</code> provider failure or invalid model output.</li><li><code>503</code> required server configuration is missing.</li></ul><p>There is no cross-instance rate limiter in this prototype. The configured app key is a single shared secret, not a multi-user key-management system.</p></section>
+    <div className="doc-footer">Scripts may contain errors. Review them before use. ShellSmith does not run generated code.</div>
+  </main></div>;
+}
